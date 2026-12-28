@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khawla Ben Kadida</title>
+<meta name="description" content="Software development lead at Web Hosting Canada. Abandon all hope of a normal résumé.">
+<meta name="theme-color" content="#0a090c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a090c'/%3E%3Cpath d='M9 27V14q0-5 7-10 7 5 7 10v13z' fill='%23e9b765'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip the journey</a>
+
+<header>
+  <a class="me" href="#top">Khawla Ben Kadida</a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a><a href="#agents">Agents</a><a href="#notebook">Notebook</a><a href="#skills">Skills</a><a href="#after">Sky</a><a href="#chess">Chess</a><a href="#maze">Labyrinth</a><button id="sound" aria-pressed="false">Music off</button><input id="vol" type="range" min="0" max="100" aria-label="Music volume" hidden><a class="btn" href="resume.html">Résumé</a>
+  </nav>
+</header>
+
+<main>
+<section id="top" class="ride" aria-label="Career journey">
+  <div class="stage">
+    <canvas id="plate" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="stop hero" data-n="Gate" data-y="">
+      <h1>Khawla Ben Kadida</h1>
+      <p class="hope">Abandon all hope of a normal résumé, ye who enter here.</p>
+      <p>I’m a software development lead. I studied words first, then learned to make them run.</p>
+      <p class="row"><button class="btn" id="board">Enter anyway</button><a href="resume.html">Short on time? Read the résumé</a></p>
+    </div>
+    <article class="stop" data-n="Words" data-y="2015">
+      <h2>Words came first</h2><p class="when">2015 to 2019</p>
+      <p>A bachelor’s degree in English. Four years of structure, meaning and audience, which turned out to be good training for interfaces.</p>
+      <button class="seal" data-l="1"><i aria-hidden="true">K</i><span>Break the seal</span></button>
+    </article>
+    <article class="stop" data-n="GOGeo" data-y="2021">
+      <h2>Then I learned to build</h2><p class="when">2021 to 2022, GOGeo Engineering</p>
+      <p>Babel fell because nobody could understand each other. I started with a JavaScript bootcamp, then a dashboard, a shop and the APIs that let them talk.</p>
+      <button class="seal" data-l="2"><i aria-hidden="true">K</i><span>Break the seal</span></button>
+    </article>
+    <article class="stop" data-n="Pulp Ground" data-y="2022">
+      <h2>Shops that never close</h2><p class="when">2022 to 2023, Pulp Ground</p>
+      <p>Online stores with secure payments, custom WordPress plugins, technical SEO, and a lot of time side by side with designers.</p>
+      <button class="seal" data-l="3"><i aria-hidden="true">K</i><span>Break the seal</span></button>
+    </article>
+    <article class="stop" data-n="Irwise" data-y="2023">
+      <h2>Machines started talking</h2><p class="when">2023 to 2024, Irwise</p>
+      <p>Serverless Node.js on AWS, a Raspberry Pi gateway speaking MQTT, Angular dashboards, and pipelines that test before they ship.</p>
+      <button class="seal" data-l="4"><i aria-hidden="true">K</i><span>Break the seal</span></button>
+    </article>
+    <article class="stop" data-n="Crossing" data-y="2024">
+      <h2>The work crossed an ocean</h2><p class="when">December 2024</p>
+      <p>From Tunisian companies to a Canadian one. Charon usually asks for a coin. This crossing only took a laptop.</p>
+    </article>
+    <article class="stop" data-n="WHC" data-y="2026">
+      <h2>Seven developers and me</h2><p class="when">Web Hosting Canada, since December 2024</p>
+      <p>I joined as a frontend developer. Since July 2026 I have been a software development lead, for frontend and backend alike.</p>
+      <button class="seal" data-l="6"><i aria-hidden="true">K</i><span>Break the seal</span></button>
+    </article>
+    <article class="stop" data-n="Night" data-y="Now">
+      <h2>Then the moon came out</h2><p class="when">Today</p>
+      <p>That was the road here. Below are the things I built on the way, and after them a sky, a chessboard and a labyrinth.</p>
+    </article>
+    <div class="line">
+      <ol id="line"></ol>
+      <p id="match"></p>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="band proud">
+  <h2>Three things I’m proud of</h2>
+
+  <article class="halo two">
+    <div class="rose"><img data-plate="rose" alt="Engraving: two figures before a vast ring of light"></div>
+    <div class="say">
+      <h3>Halo</h3>
+      <p class="lead">The project I’m proudest of: a system that lets old and new live in the same house, without visitors noticing the join.</p>
+      <p>Web Hosting Canada’s client area has been growing for years. Rewriting it all at once was too risky, and leaving it alone would have held us back. So I designed a third way and built it myself, starting from an empty folder.</p>
+      <ul>
+        <li>New pages, made with React, open right inside the old client area. The old ones keep working beside them.</li>
+        <li>We modernise one page at a time, so there’s never one big, frightening launch day.</li>
+        <li>Everything speaks English and French from the start.</li>
+        <li>What started with me is now what the team builds on, for customers and for our own staff.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="status two">
+    <div class="say">
+      <h3>WHC Status</h3>
+      <p class="lead">When something breaks, people deserve to know. This is the page that tells them.</p>
+      <p>I built the public page and the console behind it in React. Staff declare an incident or plan maintenance from our internal tools or from a standalone app, and clients follow each update until it’s resolved. If our main systems go down, the page stays up.</p>
+      <p><a href="https://whcstatus.ca">See it live at whcstatus.ca</a></p>
+    </div>
+    <div class="toy">
+      <p id="toy-head" aria-live="polite"></p>
+      <ul id="toy-list"></ul>
+      <ol id="toy-log"></ol>
+      <button class="btn" id="toy-go"></button>
+      <small>A toy version, for this website only.</small>
+    </div>
+  </article>
+
+  <article class="labs two">
+    <a class="shot" href="https://whc.ca/labs"><img src="labs.webp" width="1100" height="697" loading="lazy" alt="The WHC Labs page, with ideas clients can vote for"></a>
+    <div class="say">
+      <h3>WHC Labs</h3>
+      <p class="lead">Clients see what we’re planning, vote for the ideas they want and ask to try them early.</p>
+      <p>I built the interface and its integration in the client area, plus the admin side our staff use.</p>
+      <p><a href="https://whc.ca/labs">Visit whc.ca/labs</a></p>
+    </div>
+  </article>
+</section>
+
+<section id="agents" class="band agents">
+  <div class="intro two">
+    <h2>I build with agents, and I build the rules they work under</h2>
+    <div>
+      <p>An agent is an AI model that can use tools. You ask in plain words, and it plans, acts, checks its own work and stops where the rules tell it to. The hard part isn’t the model. It’s deciding which tools it gets, and which decisions stay with people.</p>
+      <p>Here’s an exercise. You run a small bookshop’s website and an agent looks after it. Set the rules, ask for something, then see what happens when you loosen them.</p>
+    </div>
+  </div>
+  <ol id="loop" aria-label="How an agent works"></ol>
+  <div class="bench">
+    <div class="ask">
+      <h3>Set the rules</h3>
+      <div id="rules" role="group" aria-label="Rules for the agent"></div>
+      <h3>Ask for a change</h3>
+      <div id="asks" role="group" aria-label="Requests"></div>
+      <h3>What the agent does</h3>
+      <ol id="trace" aria-live="polite"></ol>
+      <div id="verdict" class="row"></div>
+    </div>
+    <div class="site">
+      <p class="bar"><span id="site-state">Live</span><button id="undo" hidden>Roll back</button></p>
+      <div id="site"></div>
+      <div id="past" hidden><h3>Your drafts and decisions</h3><ol id="log"></ol></div>
+    </div>
+  </div>
+  <p class="note">The shop is invented and the agent is scripted, so no AI is called. Your drafts are saved in this browser only, and I never see them. <button id="again">Start over</button></p>
+</section>
+
+<section id="notebook" class="band notebook">
+  <img class="flight" data-plate="flight" alt="">
+  <div class="intro">
+    <h2>From my own notebook</h2>
+    <p class="lead">Things I build for myself. Leonardo da Vinci is a hero of mine, and he wrote his notes backwards, so I did too. Move the mirror over the page to read them.</p>
+  </div>
+  <article class="two">
+    <div class="folio" data-sheet="vitruvian"></div>
+    <div class="say">
+      <h3>Health OS</h3>
+      <p class="lead">My gym tracker, which got out of hand. It now follows training, food, sleep, water and goals in one place.</p>
+      <p>Tell it “2 eggs, 3 spoons of rigouta and a coffee” and an AI model, running on my own computer or through Claude, suggests the foods and amounts. It can’t produce a nutrition number, because its answer has no field for one. The app works that out from a sourced catalogue, and you confirm every line.</p>
+      <ul>
+        <li>Workout programs with a live session, personal records and sets per muscle.</li>
+        <li>More than 7,000 foods, with Tunisian names and 36 starter dishes, because most apps have never heard of ojja.</li>
+        <li>Heart rate, steps and sleep stages imported from a fitness band.</li>
+        <li>Separate accounts, kept apart by the database itself.</li>
+      </ul>
+      <p class="kit">React, Node.js, PostgreSQL, Ollama or Claude</p>
+    </div>
+  </article>
+  <article class="two">
+    <div class="say">
+      <h3>Pulse</h3>
+      <p class="lead">When you lead people, the one who needs you most is rarely the one who says so.</p>
+      <p>I made Pulse to keep my one-to-ones honest: notes, action items, a short weekly check-in, and a strip that shows the last 90 days. Whoever has waited longest floats to the top.</p>
+      <ul id="pulse" tabindex="-1" aria-label="Pulse in miniature"></ul>
+      <p class="kit">React, Express, Tailwind. The team above is invented.</p>
+    </div>
+    <div class="folio" data-sheet="hoist"></div>
+  </article>
+</section>
+
+<section id="skills" class="band skills">
+  <div class="two">
+    <h2>What I bring to a team</h2>
+    <p class="lead">I lead seven developers, backend and frontend, on product-based projects. I mentor, review code, settle architecture questions, and I still build.</p>
+  </div>
+  <dl>
+    <div><dt>AI and agents</dt><dd>MCP servers and tool design, human approval flows, drafts and rollback, guidance files for coding assistants, AI-assisted development across a team</dd></div>
+    <div><dt>Frontend</dt><dd>React, Vite, TypeScript, JavaScript, Angular, Vue.js, design systems, accessibility, bilingual interfaces, Figma</dd></div>
+    <div><dt>Backend</dt><dd>Node.js, Express, PHP, Laravel, Python, Django, Go, REST APIs, PostgreSQL, MySQL, MongoDB</dd></div>
+    <div><dt>Cloud and delivery</dt><dd>AWS, GCP, Docker, Kubernetes, Terraform, Ansible, Jenkins, GitHub Actions, GitLab, Grafana, Linux</dd></div>
+    <div><dt>Web and SEO</dt><dd>WordPress, PrestaShop, technical SEO, Search Console, Google Analytics, Tag Manager</dd></div>
+    <div><dt>Languages</dt><dd>Arabic (native), French and English (fluent), German (beginner)</dd></div>
+  </dl>
+</section>
+
+<section id="after" class="band after">
+  <div class="two">
+    <canvas id="sky" role="img" aria-label="Live map of the stars above Tunis"></canvas>
+    <div class="say">
+      <h2>The sky over Tunis, right now</h2>
+      <p>Astronomy is my long-running obsession, so this map is real: stars, Moon and planets are worked out in your browser for this minute. Touch a constellation to hear its story.</p>
+      <div class="myth" aria-live="polite"><h3 id="myth-t"></h3><p id="myth-b"></p><p id="myth-n"></p></div>
+      <p class="row"><button class="btn" id="tale">Tell me another</button><button id="draw" aria-pressed="false">Draw your own constellation</button><button id="wipe" hidden>Erase it</button></p>
+      <label for="hour">Turn the dial, or move through the next 24 hours</label>
+      <input id="hour" type="range" min="0" max="1440" step="10" value="0">
+      <p class="row"><output id="clock" for="hour"></output><button id="now">Back to now</button></p>
+      <p id="up"></p>
+    </div>
+  </div>
+</section>
+
+<section id="chess" class="band chess">
+  <div class="two">
+    <div>
+      <div id="chessboard" role="group" aria-label="Chess board"></div>
+    </div>
+    <div class="say">
+      <h2>Your move</h2>
+      <div class="row tabs" role="group" aria-label="What to play"><button id="m-puz" aria-pressed="true">Solve problems</button><button id="m-turk" aria-pressed="false">Play the Turk</button></div>
+      <p id="blurb"></p>
+      <p id="talk" aria-live="polite"></p>
+      <p class="row" id="chess-b"></p>
+      <ol id="tally" aria-label="Problems"></ol>
+      <p id="moves"></p>
+    </div>
+  </div>
+</section>
+
+<section id="maze" class="band maze">
+  <div class="two">
+    <h2>The labyrinth</h2>
+    <p class="lead">Eight pictures hang in the dark, and each one is something I love. Find them, then follow the red thread back out. You’re not alone in there.</p>
+  </div>
+  <div id="pit">
+    <canvas id="maze3d" tabindex="0" aria-label="First-person labyrinth"></canvas>
+    <canvas id="chart" width="176" height="176" aria-hidden="true"></canvas>
+    <p id="count"></p>
+    <div id="card" aria-live="polite"></div>
+    <p id="dead" aria-live="assertive"></p>
+    <div id="door"><button class="btn" id="descend">Take the torch and go in</button><p id="keys"></p></div>
+    <div id="pad"><button data-m="l" aria-label="Turn left">&#8634;</button><button data-m="f" aria-label="Walk forward">&#8593;</button><button data-m="r" aria-label="Turn right">&#8635;</button><button data-m="b" aria-label="Step back">&#8595;</button></div>
+    <button id="leave" hidden>Leave</button>
+  </div>
+  <details id="cheat"><summary>Skip the Minotaur and just read all eight</summary><dl id="hung"></dl></details>
+</section>
+
+<footer id="contact" class="band">
+  <img data-plate="forest" alt="">
+  <div>
+    <h2>You made it out. Shall we talk?</h2>
+    <p class="mail"><a href="mailto:benkadidakhawla@gmail.com">benkadidakhawla@gmail.com</a></p>
+    <p class="row"><button class="btn" id="copy">Copy the address</button><a href="https://www.linkedin.com/in/khawla-ben-kadida-113165178/">LinkedIn</a><a href="https://github.com/khawla-bk">GitHub</a><a href="resume.html">Read the résumé</a><a href="#top">Back to the gate</a></p>
+    <small>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons and the Yale Center for British Art. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</small>
+  </div>
+</footer>
+</main>
+
+<dialog id="letter" aria-labelledby="letter-title">
+  <h2 id="letter-title"></h2><p id="letter-when"></p><ul id="letter-body"></ul>
+  <form method="dialog"><button class="btn">Fold it back up</button></form>
+</dialog>
+
+<script src="store.js"></script>
+<script src="plates.js"></script>
+<script src="journey.js"></script>
+<script src="letters.js"></script>
+<script src="projects.js"></script>
+<script src="agents.js"></script>
+<script src="notebook.js"></script>
+<script src="stars.js"></script>
+<script src="myths.js"></script>
+<script src="sky.js"></script>
+<script src="rules.js"></script>
+<script src="puzzles.js"></script>
+<script src="chess.js"></script>
+<script src="maze.js"></script>
+<script src="sound.js"></script>
+</body>
+</html>

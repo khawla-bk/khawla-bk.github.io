@@ -1,0 +1,35 @@
+# Khawla Ben Kadida
+
+My personal site: a career told through burning Gustave Doré engravings, a notebook in mirror writing, a live star map, chess, and a labyrinth with something in it.
+
+Plain HTML, CSS and JavaScript. No framework, no build step, no server, no tracking. Progress is kept in the visitor's own browser.
+
+## Run it
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Where things are
+
+| File | What it does |
+|---|---|
+| `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
+| `agents.js` | The agent exercise |
+| `notebook.js` | Mirror writing and the small Pulse demo |
+| `sky.js`, `stars.js`, `myths.js` | The star map and its stories |
+| `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent and problems |
+| `maze.js` | The labyrinth |
+| `plates/` | Engravings, drawings and stone, stored as image data |
+
+## Credits
+
+- Engravings by Gustave Doré and drawings by Leonardo da Vinci: public domain, via Wikimedia Commons and the Yale Center for British Art
+- Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista: public domain
+- Chess problems: Lichess puzzle database (CC0)
+- Stone textures: Poly Haven (CC0)
+- Star catalogue: d3-celestial by Olaf Frohn (BSD 3-Clause)
+- three.js (MIT)
+- Fonts: SIL Open Font License

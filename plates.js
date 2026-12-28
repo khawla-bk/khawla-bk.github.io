@@ -1,0 +1,16 @@
+// Loads an engraving only when it is needed. Each one lives in plates/<name>.js as image data,
+// so WebGL may read it even when the site is opened straight from a folder.
+const Plates = (() => {
+  const wait = {}, done = {};
+  const got = (name, w, h, src) => { const i = new Image(); i.onload = () => done[name](i); i.src = src; };
+  const get = name => wait[name] ||= new Promise((ok, no) => {
+    done[name] = ok;
+    document.head.append(Object.assign(document.createElement('script'), { src: `plates/${name}.js`, onerror: no }));
+  });
+  const near = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; near.unobserve(e.target);
+    get(e.target.dataset.plate).then(i => { e.target.src = i.src; e.target.classList.add('in'); }, () => {});
+  }), { rootMargin: '900px' });
+  document.querySelectorAll('img[data-plate]').forEach(i => near.observe(i));
+  return { get, got };
+})();

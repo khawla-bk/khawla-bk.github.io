@@ -1,0 +1,25 @@
+// Chess problems from the Lichess puzzle database (CC0): [position, solution, kind, rating]. The solver moves first.
+const PUZZLES = [
+  ["8/8/8/1R5P/8/k1K5/4B3/1q5r w - - 0 52","b5a5","mateIn1",1252],
+  ["1r1r1k2/1pQ5/2p3n1/4p1Np/P3P3/1PPPKP2/2B3q1/4R3 w - - 0 43","c7f7","mateIn1",1259],
+  ["1r6/p6P/5P1p/k3pB2/3pP3/p1nP4/1QP5/K5RR b - - 0 42","a3b2","mateIn1",1260],
+  ["r5k1/pppb3p/1b2p1q1/3p1r2/8/2P1BN2/PP1Q1PP1/R4RK1 w - - 3 23","f3h4 g6g4 h4f5","fork",1312],
+  ["r3k3/1p3pp1/p3p3/3pPn2/3P2Q1/P5B1/1P2NKP1/7r b q - 0 28","h1f1 f2f1 f5e3 f1f2 e3g4","fork",1316],
+  ["r4rk1/ppp2ppp/2n5/3p4/3Pn1q1/P2BP1P1/2Q2P1P/R1B2RK1 w - - 2 17","f2f3 g4d7 f3e4","fork",1317],
+  ["8/8/4R1p1/5p2/6k1/1r5N/2r2BKP/8 w - - 14 45","e6g6 g4h5 h3f4","mateIn2",1346],
+  ["5r1k/2p4p/b1P3pQ/2pP1q2/7B/P1r1P3/6PP/3BR1K1 b - - 0 38","f5f1 e1f1 f8f1","mateIn2",1348],
+  ["6k1/5pp1/8/1R6/8/4rqPp/P1PQ3P/6K1 b - - 1 30","e3e1 d2e1 f3g2","mateIn2",1358],
+  ["8/1R5p/5rp1/5p1k/3PpR2/4q1PP/6PK/8 w - - 0 39","b7h7 h5g5 h3h4","mateIn2",1366],
+  ["2kr3r/Bp1q4/3p1pp1/3NbnN1/6p1/6n1/PPP2P2/1R1QRBK1 b - - 0 19","h8h1 g1g2 f5h4","mateIn2",1367],
+  ["1qkr1b1r/pp2ppp1/2N5/4n2p/P5n1/3P1N1P/1PP1BPP1/R1BQ1RK1 b - - 0 13","e5f3 g2f3 b8h2","mateIn2",1371],
+  ["8/ppQ1b1kp/4q1p1/4N3/4b3/1P5P/P5P1/5R1K b - - 0 33","e6h3 h1g1 h3g2","mateIn2",1373],
+  ["r5k1/3R2b1/2p4p/1p3pp1/1p6/4B3/1rPK1PPP/4R3 w - - 0 30","d7g7 g8g7 e3d4 g7f7 d4b2","sacrifice",1385],
+  ["3r2k1/1p2P2p/1b4pq/pP1P1r2/P7/3Q2P1/6PN/R3R2K b - - 0 32","h6h2 h1h2 f5h5","sacrifice",1403],
+  ["3k4/1R6/8/1P2K1p1/1r2B3/2p3PP/8/8 b - - 3 45","b4e4 e5e4 c3c2","sacrifice",1412],
+  ["5r1k/p5b1/7p/2pP3Q/8/5r1R/PPP2q1P/6RK w - - 0 29","h5h6 g7h6 h3h6","sacrifice",1442],
+  ["5rk1/5pp1/p3p1p1/1p4N1/1P5R/P6P/3r1QP1/2q2n1K w - - 0 32","h4h8 g8h8 f2h4 h8g8 h4h7","mateIn3",1260],
+  ["8/pp1R3p/5Qpk/5p2/4pP2/PP2PnP1/2P2K2/5N1q b - - 0 35","h1g1 f2e2 g1g2 e2d1 g2f1","mateIn3",1281],
+  ["5r1k/6p1/4Q1p1/p7/2nP4/2P5/P1q3PP/2B1R1K1 b - - 2 28","c2f2 g1h1 f2f1 e1f1 f8f1","mateIn3",1285],
+  ["6rk/p6p/1p2Qpr1/8/3PRP2/q5P1/7P/4R1K1 b - - 0 27","g6g3 h2g3 a3g3 g1f1 g3g2","mateIn3",1286],
+  ["6k1/1p1b1p2/p3pQp1/3PP3/2q3p1/8/PP5r/K4R2 w - - 0 31","f6f7 g8h8 f7f8 h8h7 f1f7","mateIn3",1290]
+];
