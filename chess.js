@@ -104,7 +104,7 @@ $('#m-puz').onclick = () => mode(false); $('#m-turk').onclick = () => mode(true)
 
 $('#copy').onclick = async e => {
   const b = e.currentTarget;
-  try { await navigator.clipboard.writeText('benkadidakhawla@gmail.com'); b.textContent = 'Copied'; } catch { b.textContent = 'Select it above to copy'; }
+  try { await navigator.clipboard.writeText('parley@khawlabenkadida.dev'); b.textContent = 'Copied'; } catch { b.textContent = 'Select it above to copy'; }
   setTimeout(() => b.textContent = 'Copy the address', 2000);
 };
 }
