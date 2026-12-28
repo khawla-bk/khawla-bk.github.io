@@ -15,7 +15,10 @@ let pick = '', pour = () => {};
 const choose = at => {
   pick = pick === at ? '' : at; chapters.forEach(b => b.setAttribute('aria-pressed', b.dataset.at === pick));
   items.forEach(li => li.classList.toggle('lit', !!pick && li.dataset.at.split(' ').includes(pick)));
-  told.textContent = pick ? TOLD[pick] : 'Choose a chapter, and the skills I used there turn to gold.'; pour();
+  told.textContent = pick ? TOLD[pick] : 'Choose a chapter, and the skills I used there turn to gold.';
+  // Said aloud by screen readers, since gold can't be heard
+  if (pick) told.append(Object.assign(document.createElement('span'), { className: 'aside', textContent: ' Skills used there: ' + items.filter(li => li.classList.contains('lit')).map(li => li.textContent).join(', ') + '.' }));
+  pour();
 };
 chapters.forEach(b => b.onclick = () => choose(b.dataset.at));
 
@@ -36,10 +39,11 @@ void main(){
   float face = max(dot(nor,to),0.), shine = pow(max(dot(nor,normalize(to+vec3(0,0,1))),0.),26.);
   vec3 warm = vec3(1.,.70,.40);
   vec3 c = vec3(.92,.90,.96)*(.018+.085*albedo) + (.03+.95*albedo)*warm*face*fall*flick*.72 + warm*shine*fall*.05*albedo;
-  c *= 1. - .62*max(soft-ink*.25,0.);
+  c *= 1. - .5*max(soft-ink*.25,0.);
+  c *= 1. - .80*smoothstep(.0,.20,textureLod(cut,u,3.8).r); // the stone is darker around words, so they stay readable under the lantern
   // Worn pale paint keeps every word readable, even far from the lantern
   float worn = .82+.18*n(css*.35);
-  c = mix(c, (vec3(.80,.755,.665)+vec3(.30,.24,.14)*face*fall*flick)*worn, ink*.93);
+  c = mix(c, (vec3(.86,.81,.715)+vec3(.30,.24,.14)*face*fall*flick)*worn, ink*.93);
   // Gold runs down from the top of each word
   vec2 g = texture(gold,u).rg; float spill = smoothstep(0.,.16, run*1.5 - fract(css.x*.0009)*.3 - n(css*vec2(.05,.02))*.35);
   float lit = mix(g.r,g.g,spill), front = 4.*spill*(1.-spill)*max(g.g-g.r,0.);

@@ -53,21 +53,24 @@ void main(){
   const ring = [[540, 1046], ...half.slice().reverse(), ...half.slice(1).map(([x, y]) => [1080 - x, y]), [540, 1046]], rim = [];
   ring.slice(1).forEach((p, i) => { for (let k = 0; k < 5; k++) rim.push([ring[i][0] + (p[0] - ring[i][0]) * k / 5, ring[i][1] + (p[1] - ring[i][1]) * k / 5]); }); rim.push(ring[0]);
   const rough = (a, b) => Math.sin(a * 1.9 + b * 2.7) * .5 + Math.sin(a * .7 - b * 1.3 + 2) * .5 + Math.sin(a * 3.7 + b * 4.1) * .25;
+  const mid = place(540 / 1700, 910 / 1366, away(cliff.d(.318, .666)));
+  const axis = s => [mid[0] - s * 1.45, mid[1] + s * .15, mid[2] + s * 5.2]; // the middle of the tunnel, s = 0 at the arch, 1 at the far end
   const sway = (a, b, x) => a + (b - a) * (1 - Math.abs(1 - x % 2)); // back and forth over a clean piece of cliff
-  const mid = place(540 / 1700, 910 / 1366, away(cliff.d(.318, .666))), nr = rim.length - 1;
+  const nr = rim.length - 1;
   sheet(cliff.tex, nr, 72, (a, b, i, j) => {
     const [x, y] = rim[i], p = place(x / 1700, y / 1366, away(cliff.d(x / 1700, y / 1366))), s = b * b * .35 + b * .65, floor = y > 1000;
-    const k = 1 - .1 * Math.min(1, b * 3) + (floor ? 0 : .075 * rough(i % nr, j * .37) * Math.min(1, b * 12));
-    return [mid[0] + (p[0] - mid[0]) * k - s * 1.45, mid[1] + (p[1] - mid[1]) * k + s * .15, p[2] + s * 5.2, .48 + a * .5, sway(.27, .6, s * 4.2), (.4 + .7 * Math.min(1, b * 9)) * Math.min(1, (1 - b) * 3)];
+    const k = 1 - .1 * Math.min(1, b * 3) + (floor ? 0 : .1 * rough(i % nr, j * .37) * Math.min(1, b * 12));
+    return [mid[0] + (p[0] - mid[0]) * k - s * 1.45, mid[1] + (p[1] - mid[1]) * k + s * .15, p[2] + s * 5.2, sway(.48, .98, a * 2), sway(.27, .6, s * 8), (.4 + .7 * Math.min(1, b * 9)) * Math.min(1, (1 - b) * 3)];
   });
   // Ground behind the crest of the slope, down to the threshold
   const slope = by.slope, sole = z => z < 3.05 ? .69 + (z - 2.3) * .06 : .735 + (z - 3.05) * .235;
   sheet(slope.tex, 24, 24, (a, b) => { const z = 1.9 + b * 2.3, x = -1.7 + a * 2; return [x, sole(z), z, .52 + a * .75, .62 + b * .7, .8]; });
 
   // Where the eye goes: down the slope, past the poets, under the arch
-  const PATH = [[0, 0, 0], [.02, .05, .8], [.0, .2, 1.7], [-.14, .36, 2.5], [-.5, .5, 3.25], [-.8, .56, 4.0], [-1.06, .58, 5.0], [-1.4, .62, 6.3]];
+  const PATH = [[0, 0, 0], [.02, .05, .8], [.0, .2, 1.7], [-.14, .36, 2.5], [-.47, .5, 3.2], axis(.04), axis(.24), axis(.44), axis(.64), axis(.84), axis(1.04)];
+  const LAST = PATH.length - 4; // the walk ends here; the points beyond only keep the eye aimed down the middle
   const along = t => {
-    const n = PATH.length - 1, x = Math.max(0, Math.min(n - 1e-4, t * n)), i = Math.floor(x), f = x - i, P = k => PATH[Math.max(0, Math.min(n, k))];
+    const n = PATH.length - 1, x = Math.max(0, Math.min(n - 1e-4, t * LAST)), i = Math.floor(x), f = x - i, P = k => PATH[Math.max(0, Math.min(n, k))];
     return [0, 1, 2].map(c => { const a = P(i - 1)[c], b = P(i)[c], d = P(i + 1)[c], e = P(i + 2)[c]; return b + .5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a))); });
   };
   const unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
@@ -84,8 +87,8 @@ void main(){
   // walk 0 to 1, lamp in screen units. Returns what the lighting needs.
   const draw = (walk, lamp, w, h) => {
     fit(w, h); const asp = w / h, zoom = 1.07, tx = (asp > WIDE / HIGH ? WIDE / 2 : HIGH / 2 * asp) / zoom, ty = tx / asp;
-    const eye = along(walk), near = 1 - walk * .75; eye[0] += (lamp[0] - .5) * .09 * near; eye[1] += (lamp[1] - .5) * .05 * near + Math.sin(walk * 62) * .007 * Math.min(1, walk * 8) * near;
-    const to = along(Math.min(1, walk + .16)), turn = Math.min(1, walk * 2.4), k = turn * turn * (3 - 2 * turn), dir = unit([to[0] - eye[0], (to[1] - eye[1]) * .55, to[2] - eye[2] + (walk > .8 ? .3 : 0)]);
+    const eye = along(walk), near = Math.max(0, 1 - walk * 1.7), step = 1 - walk * .75; eye[0] += (lamp[0] - .5) * .09 * near; eye[1] += (lamp[1] - .5) * .05 * near + Math.sin(walk * 62) * .007 * Math.min(1, walk * 8) * step;
+    const to = along(walk + .16), turn = Math.min(1, walk * 2.4), k = turn * turn * (3 - 2 * turn), dir = unit([to[0] - eye[0], (to[1] - eye[1]) * .55, to[2] - eye[2]]);
     const ahead = unit([dir[0] * k, dir[1] * k, dir[2] * k + 1 - k]), right = unit([ahead[2], 0, -ahead[0]]);
     const down = [ahead[1] * right[2] - ahead[2] * right[1], ahead[2] * right[0] - ahead[0] * right[2], ahead[0] * right[1] - ahead[1] * right[0]];
     const shift = asp < 1 ? .12 / tx * (1 - k) * .45 : 0, reach = 1.7 - 1.15 * Math.min(1, walk * 1.35);

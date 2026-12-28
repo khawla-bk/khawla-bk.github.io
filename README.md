@@ -26,11 +26,12 @@ Then open http://localhost:8000.
 | `sky.js`, `stars.js`, `myths.js` | The star map and its stories |
 | `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent and problems |
 | `maze.js` | The labyrinth |
+| `ending.js` | The way out: the last plate of the Inferno with depth, under the real stars over Tunis |
 | `plates/` | Engravings, drawings and stone, stored as image data |
 
 ## Credits
 
-- Engravings by Gustave Doré and drawings by Leonardo da Vinci: public domain, via Wikimedia Commons and the Yale Center for British Art
+- Engravings by Gustave Doré and drawings by Leonardo da Vinci: public domain, via Wikimedia Commons, the Internet Archive and the Yale Center for British Art
 - The Laboratory, engraved by J. G. Murray after W. Hunt, 1842: Wellcome Collection (CC BY 4.0), cropped and animated
 - Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista: public domain
 - Chess problems: Lichess puzzle database (CC0)

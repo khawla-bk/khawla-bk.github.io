@@ -86,7 +86,10 @@ vec3 walk(vec2 s){
   vec3 cold = mix(vec3(.030, .028, .036), vec3(.72, .69, .64), l), warm = mix(vec3(.040, .022, .016), vec3(1.1, .84, .52), l);
   float gloom = mix(.46, .02, inside) * (1. + bass * .35); vec3 c = cold * gloom * mix(1., 1.3, sky) + warm * (lit + m);
   float haze = (1. - exp(-z * .05)) * (1. - sky) * (1. - inside); c = mix(c, vec3(.085, .08, .088), haze * .55);
-  return c * mix(1., exp(-max(0., z - .9) * .42), inside);
+  c *= mix(1., exp(-max(0., z - .9) * .42), inside);
+  vec2 mid = p.xy / p.z / lens.xy; float heat = exp(-dot(mid * vec2(1., .8), mid * vec2(1., .8)) * 9.); // something is burning at the far end
+  heat *= .45 + .9 * cloud(mid * vec2(.55, .4) + vec2(time * .05, time * .16)).r;
+  return c + vec3(.95, .30, .07) * inside * smoothstep(1.2, 4.6, z) * heat * .42 * (1. + beat);
 }
 void main(){
   vec2 s = gl_FragCoord.xy / res; s.y = 1. - s.y; float asp = res.x / res.y; vec2 w = s * vec2(asp, 1.);
@@ -135,8 +138,9 @@ const make = () => {
   return new Proxy({}, { get: (o, n) => n === 'use' ? () => { gl.useProgram(p); gl.bindVertexArray(flat); } : o[n] ??= gl.getUniformLocation(p, n) });
 };
 
-if (gl) {
-  let u = make(), tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, slow = 0, then = 0, beat = 0, bass = 0;
+let ready = null; try { ready = gl && make(); } catch (e) { console.warn(e); } // a graphics card that refuses the shader gets the plain engravings
+if (ready) {
+  let u = ready, tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, slow = 0, then = 0, beat = 0, bass = 0;
   const born = {};
   let queue = Promise.resolve();
   const load = i => {

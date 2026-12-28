@@ -11,7 +11,18 @@ const WORKS = [
   ['albatross', 'Travel', 'Anywhere and everywhere, and some sport to earn the view. I’m no help at choosing a destination. Preferably one with less ice than this.', 'The Rime of the Ancient Mariner'],
   ['leonardo', 'Leonardo da Vinci', 'Painter, engineer, anatomist, and famous for not finishing things. He never picked one subject, and nobody asked him to. And yes, he leads straight back to Dan Brown.', 'Thought to be a self-portrait, about 1512']
 ];
-$('#hung').replaceChildren(...WORKS.flatMap(([, t, b]) => [Object.assign(document.createElement('dt'), { textContent: t }), Object.assign(document.createElement('dd'), { textContent: b })]));
+// The same eight, for anyone who would rather not be hunted: a row of engravings that open one at a time
+{
+  const tag = (n, o) => Object.assign(document.createElement(n), o);
+  const frames = WORKS.map(([name, title, text, from], i) => {
+    const f = tag('article', { className: 'frame' }), img = tag('img', { alt: from }), b = tag('button', { textContent: title }), say = tag('div', { id: 'work-' + i });
+    say.append(tag('h3', { textContent: title }), tag('p', { textContent: text }), tag('small', { textContent: from })); b.setAttribute('aria-controls', say.id); f.append(img, b, say);
+    b.onclick = () => show(i); f.onpointerenter = e => { if (e.pointerType === 'mouse') show(i); }; f.onclick = () => show(i); return f;
+  });
+  const show = n => frames.forEach((f, i) => { f.classList.toggle('open', i === n); f.children[1].setAttribute('aria-expanded', i === n); });
+  $('#hung').replaceChildren(...frames); show(0);
+  $('#cheat').addEventListener('toggle', () => WORKS.forEach(([name], i) => Plates.get(name).then(p => { frames[i].firstChild.src = p.src; frames[i].classList.add('hung'); }, () => {})), { once: true });
+}
 $('#keys').textContent = touch ? 'Use the arrows on screen, or drag to look around.' : 'Arrow keys or WASD to walk and turn, drag to look around, Esc to leave.';
 
 // Carve a 9 by 9 maze from a fixed seed, then open some dead ends so nobody gets cornered.

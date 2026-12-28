@@ -203,6 +203,7 @@
   <div id="chapters" role="group" aria-label="Where I used them"><button data-at="gogeo" aria-pressed="false">GOGeo</button><button data-at="pulp" aria-pressed="false">Pulp Ground</button><button data-at="irwise" aria-pressed="false">Irwise</button><button data-at="whc" aria-pressed="false">Web Hosting Canada</button><button data-at="own" aria-pressed="false">My own projects</button></div>
   <p id="chapter-said" aria-live="polite">Choose a chapter, and the skills I used there turn to gold.</p>
   <dl>
+    <div class="lead-row"><dt>Leadership and ways of working</dt><dd><ul><li data-at="whc">Team leadership</li><li data-at="whc">Mentoring</li><li data-at="whc">Code review</li><li data-at="whc">Architecture decisions</li><li data-at="whc">Jira</li><li data-at="whc">Confluence</li><li data-at="irwise whc own">Git and versioning</li></ul></dd></div>
     <div><dt>AI and agents</dt><dd><ul><li data-at="whc">MCP servers</li><li data-at="whc">Human approval</li><li data-at="whc">Drafts and rollback</li><li data-at="whc">Guidance for coding assistants</li><li data-at="whc">AI-assisted teamwork</li></ul></dd></div>
     <div><dt>Frontend</dt><dd><ul><li data-at="gogeo whc own">React</li><li data-at="irwise">TypeScript</li><li data-at="gogeo">JavaScript</li><li data-at="">Vite</li><li data-at="irwise">Angular</li><li data-at="">Vue.js</li><li data-at="whc">Design systems</li><li data-at="">Accessibility</li><li data-at="whc">Bilingual interfaces</li><li data-at="irwise">Figma</li></ul></dd></div>
     <div><dt>Backend</dt><dd><ul><li data-at="gogeo irwise own">Node.js</li><li data-at="gogeo own">Express</li><li data-at="pulp whc">PHP</li><li data-at="whc">Laravel</li><li data-at="irwise">Python</li><li data-at="irwise">Django</li><li data-at="">Go</li><li data-at="gogeo">REST APIs</li><li data-at="irwise own">PostgreSQL</li><li data-at="">MySQL</li><li data-at="gogeo irwise">MongoDB</li></ul></dd></div>
@@ -260,16 +261,18 @@
     <div id="pad"><button data-m="l" aria-label="Turn left">&#8634;</button><button data-m="f" aria-label="Walk forward">&#8593;</button><button data-m="r" aria-label="Turn right">&#8635;</button><button data-m="b" aria-label="Step back">&#8595;</button></div>
     <button id="leave" hidden>Leave</button>
   </div>
-  <details id="cheat"><summary>Skip the Minotaur and just read all eight</summary><dl id="hung"></dl></details>
+  <details id="cheat"><summary>Skip the Minotaur and walk the gallery instead</summary><div id="hung"></div></details>
 </section>
 
 <footer id="contact" class="band">
-  <img data-plate="forest" alt="">
+  <img data-plate="stars" alt=""><canvas aria-hidden="true"></canvas>
   <div>
     <h2>You made it out. Shall we talk?</h2>
+    <p class="dante">“Thence we came forth to rebehold the stars.” <cite>The last line of Dante’s <i>Inferno</i>, in Longfellow’s translation</cite></p>
     <p class="mail"><a href="mailto:benkadidakhawla@gmail.com">benkadidakhawla@gmail.com</a></p>
     <p class="row"><button class="btn" id="copy">Copy the address</button><a href="https://www.linkedin.com/in/khawla-ben-kadida-113165178/">LinkedIn</a><a href="https://github.com/khawla-bk">GitHub</a><a href="resume.html">Read the résumé</a><a href="#top">Back to the gate</a></p>
-    <small>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</small>
+    <p class="tunis">The small stars are the real ones, over Tunis right now.</p>
+    <details><summary>Pictures, music and other credits</summary><p>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons, the Internet Archive and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</p></details>
   </div>
 </footer>
 </main>
@@ -293,6 +296,7 @@
 <script src="stars.js"></script>
 <script src="myths.js"></script>
 <script src="sky.js"></script>
+<script src="ending.js"></script>
 <script src="rules.js"></script>
 <script src="puzzles.js"></script>
 <script src="chess.js"></script>
