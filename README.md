@@ -17,6 +17,8 @@ Then open http://localhost:8000.
 | File | What it does |
 |---|---|
 | `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
+| `descent.js` | The walk through the gate: an engraving cut into layers with real depth |
+| `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
 | `agents.js` | The agent exercise |
 | `notebook.js` | Mirror writing and the small Pulse demo |
 | `sky.js`, `stars.js`, `myths.js` | The star map and its stories |
@@ -27,6 +29,7 @@ Then open http://localhost:8000.
 ## Credits
 
 - Engravings by Gustave Doré and drawings by Leonardo da Vinci: public domain, via Wikimedia Commons and the Yale Center for British Art
+- The Laboratory, engraved by J. G. Murray after W. Hunt, 1842: Wellcome Collection (CC BY 4.0), cropped and animated
 - Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista: public domain
 - Chess problems: Lichess puzzle database (CC0)
 - Stone textures: Poly Haven (CC0)

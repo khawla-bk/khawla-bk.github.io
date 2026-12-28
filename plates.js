@@ -7,10 +7,12 @@ const Plates = (() => {
     done[name] = ok;
     document.head.append(Object.assign(document.createElement('script'), { src: `plates/${name}.js`, onerror: no }));
   });
+  // A plate cut into layers with depth, for the walk through the gate
+  const deep = (name, layers) => done[name + '-deep'](layers);
   const near = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; near.unobserve(e.target);
     get(e.target.dataset.plate).then(i => { e.target.src = i.src; e.target.classList.add('in'); }, () => {});
   }), { rootMargin: '900px' });
   document.querySelectorAll('img[data-plate]').forEach(i => near.observe(i));
-  return { get, got };
+  return { get, got, deep };
 })();

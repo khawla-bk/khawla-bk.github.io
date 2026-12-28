@@ -7,24 +7,34 @@ const SCENES = [
   ['gate', [.5, .5], [.42, .19, .5], 2], ['quixote', [.5, .3], [.13, .2, .5], 2], ['babel', [.5, .42], [.5, .1, .3], 2], ['stall', [.4, .3], [.24, .16, 1], 2],
   ['rail', [.5, .45], [.5, .3, .3], 2], ['charon', [.5, .52], [.55, .4, .3], .55], ['castle', [.6, .42], [.75, .38, .5], 2], ['ruins', [.5, .24], [.31, .14, 1], 2]
 ];
-document.querySelector('.ride').style.height = `${stops.length * 115}vh`;
+const WALK = still.matches ? 1 : 2.6; // the walk under the gate is this many ordinary steps long
+const legs = last - 1 + WALK, toScroll = i => (i <= 1 ? i * WALK : i - 1 + WALK) / legs, toStop = x => { x *= legs; return x < WALK ? x / WALK : x - WALK + 1; };
+document.querySelector('.ride').style.height = `${(legs + 1) * 115}vh`;
 
 const bar = $('#line');
 bar.innerHTML = stops.map((s, i) => `<li><button aria-label="${s.dataset.n}"><b>${s.dataset.n}</b><span>${s.dataset.y}</span></button></li>`).join('');
-const go = i => { const r = ride.offsetHeight - innerHeight; scrollTo({ top: ride.offsetTop + r * i / last, behavior: still.matches ? 'auto' : 'smooth' }); };
+const go = i => { const r = ride.offsetHeight - innerHeight; scrollTo({ top: ride.offsetTop + r * toScroll(i), behavior: still.matches ? 'auto' : 'smooth' }); };
 [...bar.children].forEach((li, i) => li.firstChild.onclick = () => go(i));
-$('#board').onclick = () => go(1);
+// "Enter anyway" walks you in slowly. Any scroll, touch or key hands the pace back to the visitor.
+let guide = 0; const letGo = () => { cancelAnimationFrame(guide); guide = 0; };
+for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, letGo, { passive: true });
+$('#board').onclick = () => {
+  if (WALK === 1) return go(1);
+  letGo(); const from = scrollY, to = ride.offsetTop + (ride.offsetHeight - innerHeight) * toScroll(1); let began = 0;
+  const step = now => { began ||= now; const x = Math.min(1, (now - began) / 9000); scrollTo({ top: from + (to - from) * (.5 - Math.cos(Math.PI * x) / 2), behavior: 'instant' }); guide = x < 1 ? requestAnimationFrame(step) : 0; };
+  guide = requestAnimationFrame(step);
+};
 $('#match').textContent = touch ? 'Tap the engraving to strike a match.' : 'The lantern is yours. Click to strike a match.';
 
 let goal = 0, t = 0, at = -1, dirty = true; // goal is where the scrollbar is, t is where the picture has got to
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const show = () => {
-  stops.forEach((s, i) => { const o = 1 - smooth(.16, .32, Math.abs(t - i)); s.style.opacity = o; s.style.visibility = o < .02 ? 'hidden' : 'visible'; s.style.transform = still.matches ? '' : `translateY(${(i - t) * 90}px)`; });
-  const n = Math.round(t); if (n !== at) { at = n; [...bar.children].forEach((li, i) => { li.classList.toggle('past', i <= n); li.firstChild.toggleAttribute('aria-current', i === n); }); }
+  stops.forEach((s, i) => { const gap = Math.abs(t - i) * (WALK > 1 && t < 1 ? i ? 2.4 : 1.7 : 1), o = 1 - smooth(.16, .32, gap); s.style.opacity = o; s.style.visibility = o < .02 ? 'hidden' : 'visible'; s.style.transform = still.matches ? '' : `translateY(${(i - t) * 90}px)`; });
+  const n = WALK > 1 && t < 1 ? +(t > .75) : Math.round(t); if (n !== at) { at = n; [...bar.children].forEach((li, i) => { li.classList.toggle('past', i <= n); li.firstChild.toggleAttribute('aria-current', i === n); }); }
 };
 let glide = false; // true while the shader is drawing, which then moves t itself
 const read = () => {
-  goal = clamp((scrollY - ride.offsetTop) / (ride.offsetHeight - innerHeight)) * last; dirty = true;
+  goal = toStop(clamp((scrollY - ride.offsetTop) / (ride.offsetHeight - innerHeight))); dirty = true;
   if (!glide || still.matches) { t = goal; show(); }
   $('header').classList.toggle('on', scrollY > ride.offsetHeight - 90);
 };
@@ -34,8 +44,8 @@ const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D A, B, noise; uniform vec2 res, sizeA, sizeB, lamp, strike; uniform vec4 viewA, viewB; uniform vec4 glowA, glowB;
-uniform float leftA, leftB, seed, burn, time, flash, hasA, hasB; out vec4 o;
+uniform sampler2D A, B, noise, G; uniform vec4 lens; uniform vec3 light3; uniform vec2 res, sizeA, sizeB, lamp, strike; uniform vec4 viewA, viewB; uniform vec4 glowA, glowB;
+uniform float leftA, leftB, deep, inside, seed, burn, time, flash, hasA, hasB; out vec4 o;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 cloud(vec2 p){ return texture(noise, p * .25).rg; } // ready-made noise, four cells to a tile
 // view = focus.xy, zoom, waterline
@@ -56,15 +66,38 @@ vec3 scene(sampler2D T, vec2 s, vec2 size, vec4 v, vec4 glow, float has, float l
   has *= left > 0. ? smoothstep(left, left + .3, s.x) : 1.;
   return (cold * .44 + warm * (light + m) + warm * inside * .8 + vec3(.5, .3, .1) * inside * .16) * has;
 }
+// The walk-in gate: G holds ink, distance and facing for every pixel of the 3D scene
+float far(vec2 s){ vec4 g = texture(G, vec2(s.x, 1. - s.y)); return (g.g * 255. + g.b) / 255. * lens.w; }
+vec3 place(vec2 s, float z){ return vec3(((s - .5) * 2. - vec2(lens.z, 0.)) * lens.xy * z, z); }
+vec3 walk(vec2 s){
+  vec4 g = texture(G, vec2(s.x, 1. - s.y)); float z = far(s), l = pow(g.r, 1.25), sky = smoothstep(11., 13., z), asp = res.x / res.y;
+  vec3 p = place(s, z), to = light3 - p; float d = length(to), shade = 0.;
+  // Walk from the surface towards the lantern: anything in between throws a shadow
+  float grain = hash(gl_FragCoord.xy);
+  if (sky < .5) for (int i = 0; i < 16; i++) {
+    float k = (float(i) + .3 + grain * .7) / 16.; k *= k; vec3 q = p + to * k * .96; vec2 a = (q.xy / q.z / lens.xy + vec2(lens.z, 0.)) * .5 + .5;
+    if (a.x < 0. || a.x > 1. || a.y < 0. || a.y > 1.) break;
+    float gap = q.z - far(a); shade = max(shade, smoothstep(.02 + z * .012, .06 + z * .03, gap) * (1. - smoothstep(.55, 1.1, gap)) * (1. - k * .5));
+  }
+  float flick = 1. + .07 * sin(time * 9.) * sin(time * 5.3) + .05 * sin(time * 17.), face = clamp(g.a * 2. - 1., 0., 1.);
+  vec2 e = (s - lamp) * vec2(asp, 1.); float r = dot(e, e);
+  float lit = flick * (1. - shade * .88) * mix(.35 + .65 * face, .25 + .95 * face, inside) * (1.15 * exp(-r * mix(7., 2.6, inside)) + mix(.62, 1.25, inside) / (1. + d * d * mix(.7, 3., inside))) * (1. - sky * .75);
+  vec2 q = (s - strike) * vec2(asp, 1.); float m = flash * 1.7 * exp(-dot(q, q) * 1.6);
+  vec3 cold = mix(vec3(.030, .028, .036), vec3(.72, .69, .64), l), warm = mix(vec3(.040, .022, .016), vec3(1.1, .84, .52), l);
+  float gloom = mix(.46, .02, inside); vec3 c = cold * gloom * mix(1., 1.3, sky) + warm * (lit + m);
+  float haze = (1. - exp(-z * .05)) * (1. - sky) * (1. - inside); c = mix(c, vec3(.085, .08, .088), haze * .55);
+  return c * mix(1., exp(-max(0., z - .9) * .42), inside);
+}
 void main(){
   vec2 s = gl_FragCoord.xy / res; s.y = 1. - s.y; float asp = res.x / res.y; vec2 w = s * vec2(asp, 1.);
   vec3 c; 
-  if (burn <= 0.) c = scene(A, s, sizeA, viewA, glowA, hasA, leftA);
+  if (burn <= 0.) c = deep > 0. ? walk(s) * hasA : scene(A, s, sizeA, viewA, glowA, hasA, leftA);
   else {
     float n = cloud(w * 2.6 + seed * 1.37).r * .75 + cloud(w * 13. + seed).g * .16 + (1. - s.y) * .3;      // paper burns from the bottom up
+    if (deep > 0. && inside > .5) n = cloud(w * 2.6 + seed * 1.37).r * .62 + cloud(w * 13. + seed).g * .16 + length((s - .5) * vec2(asp, 1.)) * .42; // the end of the tunnel opens outwards
     float d = n - mix(.12, 1.12, burn);
     if (d < 0.) c = scene(B, s, sizeB, viewB, glowB, hasB, leftB) * smoothstep(0., -.05, d);
-    else { c = scene(A, s, sizeA, viewA, glowA, hasA, leftA) * smoothstep(.0, .13, d); }
+    else { c = (deep > 0. ? walk(s) * hasA : scene(A, s, sizeA, viewA, glowA, hasA, leftA)) * smoothstep(.0, .13, d) + vec3(.9, .42, .14) * inside * deep * exp(-d * 9.) * .22; }
     float f = .62 + .62 * cloud(w * 7. + vec2(time * .5, -time * .8)).g;
     c += vec3(.88, .50, .22) * f * f * smoothstep(.013, 0., abs(d - .004)) + vec3(.30, .07, .03) * f * smoothstep(.05, 0., abs(d - .014));
   }
@@ -93,20 +126,28 @@ const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPrefer
 const make = () => {
   const p = gl.createProgram();
   for (const [k, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
-  gl.linkProgram(p); gl.useProgram(p);
+  gl.linkProgram(p); gl.useProgram(p); const flat = gl.createVertexArray(); gl.bindVertexArray(flat);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const n = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 512, 512, 0, gl.RG, gl.FLOAT, clouds(512));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.uniform1i(gl.getUniformLocation(p, 'noise'), 2);
-  return new Proxy({}, { get: (o, n) => o[n] ??= gl.getUniformLocation(p, n) });
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.uniform1i(gl.getUniformLocation(p, 'noise'), 2); gl.uniform1i(gl.getUniformLocation(p, 'G'), 3);
+  const none = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, none); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  return new Proxy({}, { get: (o, n) => n === 'use' ? () => { gl.useProgram(p); gl.bindVertexArray(flat); } : o[n] ??= gl.getUniformLocation(p, n) });
 };
 
 if (gl) {
-  let u = make(), tex = {}, q = 1, ease = 1, on = true, raf = 0, slow = 0, then = 0;
+  let u = make(), tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, slow = 0, then = 0;
   const born = {};
   let queue = Promise.resolve();
   const load = i => {
-    const n = SCENES[i]?.[0]; if (!n || n in tex) return; tex[n] = null; const mine = tex;
+    const n = SCENES[i]?.[0]; if (!n || n in tex) return;
+    if (!i && !trying) { // the gate comes in layers; if that fails, the flat engraving takes its place
+      trying = true; tex[n] = null; const mine = tex;
+      queue = queue.then(() => Plates.get('gate-deep')).then(ls => Promise.all(ls.map(async l => { const img = new Image(); img.src = l.src; await img.decode(); return { ...l, img }; }))).then(ls => {
+        if (mine !== tex) return; gate = Descent(gl, ls); tex[n] = [null, 1700, 1366]; born[n] = performance.now(); dirty = true; u.use();
+      }).catch(() => { if (mine === tex) { delete tex[n]; u.use(); load(0); } });
+      return;
+    } tex[n] = null; const mine = tex;
     queue = queue.then(() => Plates.get(n)).then(img => self.createImageBitmap ? createImageBitmap(img).catch(() => img) : img).then(img => new Promise(ok => requestAnimationFrame(() => {
       if (mine !== tex) return ok(); // the graphics context was replaced while this was loading
       const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
@@ -138,9 +179,11 @@ if (gl) {
       if (!own && !still.matches) aim = [.64 + .16 * Math.sin(now / 3100), .38 + .1 * Math.sin(now / 2300)];
       const e = still.matches ? 1 : 1 - Math.exp(-dt / 130); lamp = lamp.map((x, i) => x + (aim[i] - x) * e); flash *= Math.exp(-dt / 900); dirty = false;
       const i = Math.min(last - 1, Math.floor(t)), f = t - i; load(i); load(i + 1); SCENES.forEach((_, k) => load(k));
-      gl.viewport(0, 0, cv.width, cv.height); bind(0, i, now); bind(1, i + 1, now);
+      gl.viewport(0, 0, cv.width, cv.height); const deep = !i && gate && tex.gate;
+      if (deep) { const g = gate.draw(still.matches ? 0 : clamp((t - .03) / .84), lamp, cv.width, cv.height); u.use(); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.uniform4f(u.lens, ...g.lens); gl.uniform3f(u.light3, ...g.light); gl.uniform1f(u.inside, g.inside); } else gl.uniform1f(u.inside, 0);
+      gl.uniform1f(u.deep, deep ? 1 : 0); bind(0, i, now); bind(1, i + 1, now);
       gl.uniform2f(u.res, cv.width, cv.height); gl.uniform2f(u.lamp, ...lamp); gl.uniform2f(u.strike, ...strike);
-      gl.uniform1f(u.seed, i); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, still.matches ? 0 : now / 1000 % 1000); gl.uniform1f(u.burn, smooth(.17, .83, f)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(u.seed, i); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, still.matches ? 0 : now / 1000 % 1000); gl.uniform1f(u.burn, deep && !still.matches ? smooth(.70, .97, f) : smooth(.17, .83, f)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     raf = requestAnimationFrame(frame);
   };
@@ -148,7 +191,7 @@ if (gl) {
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', wake);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; });
-  cv.addEventListener('webglcontextrestored', () => { u = make(); tex = {}; on = true; wake(); });
+  cv.addEventListener('webglcontextrestored', () => { u = make(); tex = {}; gate = null; trying = false; on = true; wake(); });
 } else {
   // No WebGL: the engravings still change, they just don't burn.
   const img = Object.assign(new Image(), { id: 'plain', alt: '' }); cv.replaceWith(img); let shown = -1;
