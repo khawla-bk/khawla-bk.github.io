@@ -45,7 +45,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D A, B, noise, G; uniform vec4 lens; uniform vec3 light3; uniform vec2 res, sizeA, sizeB, lamp, strike; uniform vec4 viewA, viewB; uniform vec4 glowA, glowB;
-uniform float leftA, leftB, deep, inside, seed, burn, time, flash, hasA, hasB; out vec4 o;
+uniform float beat, bass, leftA, leftB, deep, inside, seed, burn, time, flash, hasA, hasB; out vec4 o;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 cloud(vec2 p){ return texture(noise, p * .25).rg; } // ready-made noise, four cells to a tile
 // view = focus.xy, zoom, waterline
@@ -57,14 +57,14 @@ vec3 scene(sampler2D T, vec2 s, vec2 size, vec4 v, vec4 glow, float has, float l
   float l = texture(T, uv).r, e = 14. / size.x;
   vec2 g = vec2(textureLod(T, uv + vec2(e, 0), 4.6).r - textureLod(T, uv - vec2(e, 0), 4.6).r, textureLod(T, uv + vec2(0, e), 4.6).r - textureLod(T, uv - vec2(0, e), 4.6).r);
   float asp = res.x / res.y; vec2 d = (s - lamp) * vec2(asp, 1.); float r = length(d);
-  float flick = 1. + .07 * sin(time * 9.) * sin(time * 5.3) + .05 * sin(time * 17.);
+  float flick = 1. + .07 * sin(time * 9.) * sin(time * 5.3) + .05 * sin(time * 17.) + beat * .6;
   float light = flick * 1.35 * exp(-r * r * 9.) * (1. - clamp(dot(g, normalize(d + 1e-4)) * 1.9, -.6, .6));
   vec2 q = (s - strike) * vec2(asp, 1.); float m = flash * 1.7 * exp(-dot(q, q) * 1.6);
   vec2 h = (uv - glow.xy) * vec2(size.x / size.y, 1.); float inside = glow.z * exp(-dot(h, h) * 34.) * (1. + .12 * sin(time * 7.) * sin(time * 3.1));
   l = pow(l, 1.25);
   vec3 cold = mix(vec3(.030, .028, .036), vec3(.72, .69, .64), l), warm = mix(vec3(.040, .022, .016), vec3(1.1, .84, .52), l);
   has *= left > 0. ? smoothstep(left, left + .3, s.x) : 1.;
-  return (cold * .44 + warm * (light + m) + warm * inside * .8 + vec3(.5, .3, .1) * inside * .16) * has;
+  return (cold * .44 * (1. + bass * .35) + warm * (light + m) + warm * inside * .8 + vec3(.5, .3, .1) * inside * .16) * has;
 }
 // The walk-in gate: G holds ink, distance and facing for every pixel of the 3D scene
 float far(vec2 s){ vec4 g = texture(G, vec2(s.x, 1. - s.y)); return (g.g * 255. + g.b) / 255. * lens.w; }
@@ -79,12 +79,12 @@ vec3 walk(vec2 s){
     if (a.x < 0. || a.x > 1. || a.y < 0. || a.y > 1.) break;
     float gap = q.z - far(a); shade = max(shade, smoothstep(.02 + z * .012, .06 + z * .03, gap) * (1. - smoothstep(.55, 1.1, gap)) * (1. - k * .5));
   }
-  float flick = 1. + .07 * sin(time * 9.) * sin(time * 5.3) + .05 * sin(time * 17.), face = clamp(g.a * 2. - 1., 0., 1.);
+  float flick = 1. + .07 * sin(time * 9.) * sin(time * 5.3) + .05 * sin(time * 17.) + beat * .6, face = clamp(g.a * 2. - 1., 0., 1.);
   vec2 e = (s - lamp) * vec2(asp, 1.); float r = dot(e, e);
   float lit = flick * (1. - shade * .88) * mix(.35 + .65 * face, .25 + .95 * face, inside) * (1.15 * exp(-r * mix(7., 2.6, inside)) + mix(.62, 1.25, inside) / (1. + d * d * mix(.7, 3., inside))) * (1. - sky * .75);
   vec2 q = (s - strike) * vec2(asp, 1.); float m = flash * 1.7 * exp(-dot(q, q) * 1.6);
   vec3 cold = mix(vec3(.030, .028, .036), vec3(.72, .69, .64), l), warm = mix(vec3(.040, .022, .016), vec3(1.1, .84, .52), l);
-  float gloom = mix(.46, .02, inside); vec3 c = cold * gloom * mix(1., 1.3, sky) + warm * (lit + m);
+  float gloom = mix(.46, .02, inside) * (1. + bass * .35); vec3 c = cold * gloom * mix(1., 1.3, sky) + warm * (lit + m);
   float haze = (1. - exp(-z * .05)) * (1. - sky) * (1. - inside); c = mix(c, vec3(.085, .08, .088), haze * .55);
   return c * mix(1., exp(-max(0., z - .9) * .42), inside);
 }
@@ -136,7 +136,7 @@ const make = () => {
 };
 
 if (gl) {
-  let u = make(), tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, slow = 0, then = 0;
+  let u = make(), tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, slow = 0, then = 0, beat = 0, bass = 0;
   const born = {};
   let queue = Promise.resolve();
   const load = i => {
@@ -183,7 +183,7 @@ if (gl) {
       if (deep) { const g = gate.draw(still.matches ? 0 : clamp((t - .03) / .84), lamp, cv.width, cv.height); u.use(); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.uniform4f(u.lens, ...g.lens); gl.uniform3f(u.light3, ...g.light); gl.uniform1f(u.inside, g.inside); } else gl.uniform1f(u.inside, 0);
       gl.uniform1f(u.deep, deep ? 1 : 0); bind(0, i, now); bind(1, i + 1, now);
       gl.uniform2f(u.res, cv.width, cv.height); gl.uniform2f(u.lamp, ...lamp); gl.uniform2f(u.strike, ...strike);
-      gl.uniform1f(u.seed, i); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, still.matches ? 0 : now / 1000 % 1000); gl.uniform1f(u.burn, deep && !still.matches ? smooth(.70, .97, f) : smooth(.17, .83, f)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!still.matches) { beat += (Pulse.high() - beat) * .35; bass += (Pulse.low() - bass) * .25; } gl.uniform1f(u.beat, beat); gl.uniform1f(u.bass, bass); gl.uniform1f(u.seed, i); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, still.matches ? 0 : now / 1000 % 1000); gl.uniform1f(u.burn, deep && !still.matches ? smooth(.70, .97, f) : smooth(.17, .83, f)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     raf = requestAnimationFrame(frame);
   };

@@ -19,6 +19,8 @@ Then open http://localhost:8000.
 | `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
 | `descent.js` | The walk through the gate: an engraving cut into layers with real depth |
 | `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
+| `skills.js` | Skills carved in stone, with gold for each chapter |
+| `pulse.js` | The strength of every note in the music, so the lights can follow it |
 | `agents.js` | The agent exercise |
 | `notebook.js` | Mirror writing and the small Pulse demo |
 | `sky.js`, `stars.js`, `myths.js` | The star map and its stories |

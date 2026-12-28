@@ -104,7 +104,7 @@ const frame = now => {
     const dx = -Math.sin(me.a) * me.v * dt, dy = -Math.cos(me.a) * me.v * dt; if (free(me.x + dx, me.y)) me.x += dx; if (free(me.x, me.y + dy)) me.y += dy; step();
   }
   const d = hunt(dt), bob = still ? 0 : Math.sin(clock * 9) * .035 * Math.min(1, Math.abs(me.v) / 3), fear = Math.max(0, 1 - d / 12);
-  cam.position.set(me.x, 1.7 + bob, me.y); cam.rotation.set(me.p, me.a, 0); torch.intensity = (1.7 - fear * .9) * (1 + (still ? 0 : .1 * Math.sin(clock * 11) * Math.sin(clock * 6.3) + fear * .35 * Math.sin(clock * 31)));
+  cam.position.set(me.x, 1.7 + bob, me.y); cam.rotation.set(me.p, me.a, 0); torch.intensity = (1.7 - fear * .9 + (still ? 0 : Pulse.high() * .9)) * (1 + (still ? 0 : .1 * Math.sin(clock * 11) * Math.sin(clock * 6.3) + fear * .35 * Math.sin(clock * 31)));
   look(dt); map(); ren.render(scene, cam); raf = requestAnimationFrame(frame);
 };
 const go = () => { if (!on || raf) return; then = performance.now(); raf = requestAnimationFrame(frame); };

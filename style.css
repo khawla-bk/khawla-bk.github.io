@@ -175,10 +175,20 @@ img[data-plate].in{opacity:1}
 .strip b{position:absolute;top:2px;bottom:2px;width:2px;background:var(--c)}
 
 /* Skills */
-.skills dl{margin:clamp(34px,5vw,64px) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(28px,4vw,60px)}
-.skills dt{font-size:28px;margin-bottom:8px}
-dd{margin:0}
-.skills dd{color:#c2b8a5}
+.skills{position:relative;isolation:isolate}
+.skills>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;visibility:hidden}
+.carved>canvas{visibility:visible}
+.skills .lead{text-shadow:0 1px 6px #000,0 0 22px #000}
+#chapters{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(30px,4vw,52px)}
+#chapters button[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
+#chapter-said{min-height:1.5em;margin:18px 0 0;text-shadow:0 1px 6px #000,0 0 16px #000}
+.skills dl{margin:clamp(34px,4vw,56px) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px clamp(28px,4vw,60px)}
+.skills dt{font:33px/1.2 var(--head);margin-bottom:16px}
+.skills dd{margin:0}
+.skills dd ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px}
+.skills li{font:clamp(22px,1.7vw,25px)/1.35 var(--head);color:#c2b8a5;margin:0;transition:color .6s}
+.skills li.lit{color:var(--glow)}
+.carved h2,.carved dt,.carved li,.carved li.lit{color:transparent}
 
 /* Sky */
 #sky{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:pan-y}
@@ -267,7 +277,7 @@ body{font-size:19px}
 .flight{width:90%;right:-26%;top:-40px;opacity:.5!important}
 #trace li{grid-template-columns:minmax(0,1fr);gap:0}
 #trace{min-height:420px}
-.skills dl{grid-template-columns:minmax(0,1fr);gap:26px}
+.skills dl{grid-template-columns:minmax(0,1fr);gap:36px}
 .myth{min-height:300px}
 #tally{grid-template-columns:repeat(6,1fr)}
 #pit{height:78svh;margin-left:-20px;margin-right:-20px;border-left:0;border-right:0}

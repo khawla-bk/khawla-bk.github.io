@@ -20,7 +20,7 @@ show();
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D art; uniform float t; uniform vec3 heat; uniform vec3 hand; uniform vec2 size; out vec4 o;
+uniform sampler2D art; uniform float t; uniform vec3 heat; uniform vec3 hand; uniform vec2 size; uniform float beat; out vec4 o;
 const float R = 1.112;
 float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
@@ -57,7 +57,7 @@ void main(){
   float haze=smoothstep(.16,0.,abs(u.x-.24))*smoothstep(.83,.7,u.y)*smoothstep(.45,.7,u.y)*F+smoothstep(.06,0.,abs(u.x-.617))*smoothstep(.7,.6,u.y)*smoothstep(.4,.6,u.y);
   vec2 w=u+vec2(fbm(vec2(u.x*30.,u.y*34.+t*2.2))-.47,0)*.004*haze;
   float g=texture(art,w).r; g=pow(g,1.12);
-  float f1=.78+.44*n(vec2(t*5.1,1.)), f2=.8+.4*n(vec2(t*6.7,8.)), f3=.93+.14*n(vec2(t*3.1,4.));
+  float f1=.78+.44*n(vec2(t*5.1,1.)), f2=.8+.4*n(vec2(t*6.7,8.)), f3=.93+.14*n(vec2(t*3.1,4.)); f1+=beat*.55; f2+=beat*.55; f3+=beat*.6;
   float fl=.34+F*.95, ll=.12+L*1.15, bl=.16+B*.9;
   vec3 ember=vec3(1.,.44,.15), oil=vec3(1.,.74,.40), brew=vec3(.62,.74,.42);
   vec3 lit=vec3(.255,.245,.265);
@@ -122,15 +122,15 @@ const start = async () => {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-  const at = Object.fromEntries(['t', 'heat', 'hand', 'size'].map(k => [k, gl.getUniformLocation(p, k)]));
-  const hand = [.5, .5, 0]; let near = 0, on = false, id = 0, last = 0, clock = 20, scale = Math.min(devicePixelRatio || 1, 1.75), slow = 0;
+  const at = Object.fromEntries(['t', 'heat', 'hand', 'size', 'beat'].map(k => [k, gl.getUniformLocation(p, k)]));
+  const hand = [.5, .5, 0]; let near = 0, beat = 0, on = false, id = 0, last = 0, clock = 20, scale = Math.min(devicePixelRatio || 1, 1.75), slow = 0;
   const fit = () => {
     const w = Math.round(box.clientWidth * scale), h = Math.round(box.clientHeight * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   };
   const paint = () => {
     fit(); gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform1f(at.t, clock); gl.uniform3fv(at.heat, heat); gl.uniform3fv(at.hand, hand); gl.uniform2f(at.size, canvas.width, canvas.height);
+    gl.uniform1f(at.t, clock); gl.uniform1f(at.beat, beat); gl.uniform3fv(at.heat, heat); gl.uniform3fv(at.hand, hand); gl.uniform2f(at.size, canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => {
@@ -140,7 +140,7 @@ const start = async () => {
     slow = gap > 28 && gap < 400 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 24 && scale > .75) { scale *= .8; slow = 0; }
     votes.forEach((v, i) => heat[i] += (v - heat[i]) * (1 - Math.exp(-dt * 1.8)));
-    hand[2] += (near - hand[2]) * (1 - Math.exp(-dt * 5));
+    beat += (Pulse.high() - beat) * .35; hand[2] += (near - hand[2]) * (1 - Math.exp(-dt * 5));
     paint(); id = requestAnimationFrame(tick);
   };
   const wake = () => { if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } };
