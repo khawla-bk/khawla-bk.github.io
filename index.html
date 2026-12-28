@@ -86,17 +86,15 @@
   <h2>Three things I’m proud of</h2>
 
   <article class="halo two">
-    <div class="rose"><img data-plate="rose" alt="Engraving: two figures before a vast ring of light"></div>
+    <div class="rose"><img data-plate="rose" alt="Engraving: two figures before a vast ring of light"><canvas aria-hidden="true"></canvas></div>
     <div class="say">
       <h3>Halo</h3>
       <p class="lead">The project I’m proudest of: a system that lets old and new live in the same house, without visitors noticing the join.</p>
       <p>Web Hosting Canada’s client area has been growing for years. Rewriting it all at once was too risky, and leaving it alone would have held us back. So I designed a third way and built it myself, starting from an empty folder.</p>
-      <ul>
-        <li>New pages, made with React, open right inside the old client area. The old ones keep working beside them.</li>
-        <li>We modernise one page at a time, so there’s never one big, frightening launch day.</li>
-        <li>Everything speaks English and French from the start.</li>
-        <li>What started with me is now what the team builds on, for customers and for our own staff.</li>
-      </ul>
+      <p>New pages, made with React, open right inside the old client area, and the old ones keep working beside them. We modernise one page at a time, in English and French. What started with me is now what the team builds on, for customers and for our own staff.</p>
+      <div class="area"><p class="area-top"><span>The Styx Ferry Company, client area</span><button id="area-lang" lang="fr">Français</button></p><div id="area" role="group" aria-label="Parts of the page. Choose one to rebuild it."></div></div>
+      <p id="area-said" aria-live="polite"></p>
+      <small>A toy version, invented for this website.</small>
     </div>
   </article>
 
@@ -288,6 +286,7 @@
 <script src="descent.js"></script>
 <script src="journey.js"></script>
 <script src="letters.js"></script>
+<script src="halo.js"></script>
 <script src="projects.js"></script>
 <script src="lab.js"></script>
 <script src="agents.js"></script>

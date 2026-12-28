@@ -2,10 +2,12 @@
 // so WebGL may read it even when the site is opened straight from a folder.
 const Plates = (() => {
   const wait = {}, done = {};
+  // Phones get lighter copies: the same pictures with fewer pixels
+  const from = Math.min(screen.width, screen.height) < 700 || navigator.connection?.saveData ? 'plates/phone/' : 'plates/';
   const got = (name, w, h, src) => { const i = new Image(); i.onload = () => done[name](i); i.src = src; };
   const get = name => wait[name] ||= new Promise((ok, no) => {
     done[name] = ok;
-    document.head.append(Object.assign(document.createElement('script'), { src: `plates/${name}.js`, onerror: no }));
+    document.head.append(Object.assign(document.createElement('script'), { src: `${from}${name}.js`, onerror: no }));
   });
   // A plate cut into layers with depth, for the walk through the gate
   const deep = (name, layers) => done[name + '-deep'](layers);

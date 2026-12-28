@@ -18,6 +18,7 @@ Then open http://localhost:8000.
 |---|---|
 | `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
 | `descent.js` | The walk through the gate: an engraving cut into layers with real depth |
+| `halo.js` | Halo: an old page rebuilt part by part, and the turning rings beside it |
 | `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
 | `skills.js` | Skills carved in stone, with gold for each chapter |
 | `pulse.js` | The strength of every note in the music, so the lights can follow it |
@@ -27,7 +28,7 @@ Then open http://localhost:8000.
 | `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent and problems |
 | `maze.js` | The labyrinth |
 | `ending.js` | The way out: the last plate of the Inferno with depth, under the real stars over Tunis |
-| `plates/` | Engravings, drawings and stone, stored as image data |
+| `plates/` | Engravings, drawings and stone, stored as image data; `plates/phone/` holds lighter copies for small screens |
 
 ## Credits
 
