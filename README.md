@@ -19,6 +19,7 @@ Then open http://localhost:8000.
 | `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
 | `descent.js` | The walk through the gate: an engraving cut into layers with real depth |
 | `halo.js` | Halo: an old page rebuilt part by part, and the turning rings beside it |
+| `storm.js` | WHC Status: a lighthouse whose weather follows the toy console |
 | `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
 | `skills.js` | Skills carved in stone, with gold for each chapter |
 | `pulse.js` | The strength of every note in the music, so the lights can follow it |
@@ -36,6 +37,7 @@ Then open http://localhost:8000.
 - The Laboratory, engraved by J. G. Murray after W. Hunt, 1842: Wellcome Collection (CC BY 4.0), cropped and animated
 - Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista: public domain
 - Chess problems: Lichess puzzle database (CC0)
+- Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824: public domain, via the Library of Congress
 - Stone textures: Poly Haven (CC0)
 - Star catalogue: d3-celestial by Olaf Frohn (BSD 3-Clause)
 - three.js (MIT)

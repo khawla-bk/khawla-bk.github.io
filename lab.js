@@ -46,7 +46,7 @@ float steam(vec2 u, vec2 c, float tall, float wide){
 float bubbles(vec2 u, vec2 c, vec2 r, float lots){
   float s=0.;
   for(int i=0;i<11;i++){ float k=float(i), a=h(vec2(k,3.7)), v=.16+.22*h(vec2(k,9.1)), p=fract(t*v+a);
-    vec2 b=c+vec2((h(vec2(k,1.3))-.5)*1.3*r.x*sqrt(max(0.,1.-pow(p*1.5-.75,2.)))+sin(t*3.+k)*.0009, r.y*(.72-p*1.25));
+    vec2 b=c+vec2((h(vec2(k,1.3))-.5)*1.3*r.x*sqrt(max(0.,1.-(p*1.5-.75)*(p*1.5-.75)))+sin(t*3.+k)*.0009, r.y*(.72-p*1.25));
     float z=.0016+.0022*h(vec2(k,5.)), d=far(u,b); s+=step(k,lots*11.)*(smoothstep(z*1.2,z*.3,d)*.22+smoothstep(z*.75,0.,far(u,b-vec2(z*.3,z*.45)))*.75)*smoothstep(1.,.88,p); }
   return s;
 }
@@ -96,7 +96,7 @@ void main(){
   float in3=box(u,vec4(.0525,.463,.0665,.488),.0015); c+=vec3(.75,.33,.14)*in3*(.16+.4*F);
 
   // A drop falls from the tap
-  float p=fract(t*(.42+F*.35)), fall=p<.45?0.:pow((p-.45)/.55,2.); vec2 d=vec2(.3795,.659+fall*.125);
+  float p=fract(t*(.42+F*.35)), fall=p<.45?0.:((p-.45)/.55)*((p-.45)/.55); vec2 d=vec2(.3795,.659+fall*.125);
   c+=vec3(.85,.82,.72)*smoothstep(1.,.3,length((u-d)*vec2(R,.62)/.0034))*(p<.45?p/.45:1.)*.75;
 
   float v=steam(u,vec2(.617,.703),.36,.040)*(.42+.2*(F+L+B)) + steam(u,vec2(.245,.335),.31,.034)*(.10+F*.62) + steam(u,vec2(.505,.352),.26,.026)*(.08+F*.42) + steam(u,vec2(.337,.412),.2,.012)*(.1+B*.7);

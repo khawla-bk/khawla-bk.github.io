@@ -34,7 +34,7 @@ void main(){
   c = mix(night, c, seen) + real*out_*(.62+.38*sin(t*(.8+mine*2.4)+mine*50.) + near*1.1 + beat*.9)*(1.-seen*.9)*(1.-(1.-far)*seen);
   // Now and then, one falls
   vec2 q = css-trail.xy, w = normalize(vec2(-.90,.43)); float along = dot(q,-w), side = abs(dot(q,vec2(-w.y,w.x)));
-  c += vec3(.88,.93,1.)*trail.z*step(0.,along)*exp(-along/70.)*exp(-side*side/1.4)*mix(1.,far,seen);
+  c += vec3(.88,.93,1.)*trail.z*step(0.,along)*exp(-max(along,0.)/70.)*exp(-side*side/1.4)*mix(1.,far,seen);
   c = mix(vec3(.039,.035,.047), c, smoothstep(0.,130.,css.y));
   o = vec4(c + (h(gl_FragCoord.xy)-.5)/255., 1);
 }`;
@@ -66,9 +66,9 @@ const start = async () => {
   };
   const look = [0, 0], aim = [0, 0], hand = [-999, -999]; let on = false, id = 0, last = 0, beat = 0, bass = 0, fall = 5, from = [0, 0];
   const paint = () => {
-    const life = calm ? 1 : (clock - fall) / 1.1, go = life > 0 && life < 1; if (life >= 1 && !calm) { fall = clock + 9 + Math.random() * 9; from = [W * (.35 + Math.random() * .6), box[1] + 40 + Math.random() * 130]; }
+    const life = calm ? 1 : (clock - fall) / 1.1, go = life > 0 && life < 1, way = go ? life : 0; if (life >= 1 && !calm) { fall = clock + 9 + Math.random() * 9; from = [W * (.35 + Math.random() * .6), box[1] + 40 + Math.random() * 130]; }
     gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U.size, canvas.width, canvas.height); gl.uniform2f(U.look, look[0] * .034, look[1] * .02); gl.uniform2fv(U.hand, hand); gl.uniform4fv(U.box, box);
-    gl.uniform4f(U.trail, from[0] - life * 380, from[1] + life * 182, go ? Math.sin(life * Math.PI) * .9 : 0, 0); gl.uniform1f(U.t, clock); gl.uniform1f(U.rise, rise); gl.uniform1f(U.dense, dense); gl.uniform1f(U.beat, beat); gl.uniform1f(U.bass, bass); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform4f(U.trail, from[0] - way * 380, from[1] + way * 182, go ? Math.sin(life * Math.PI) * .9 : 0, 0); gl.uniform1f(U.t, clock); gl.uniform1f(U.rise, rise); gl.uniform1f(U.dense, dense); gl.uniform1f(U.beat, beat); gl.uniform1f(U.bass, bass); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => {
     id = 0; if (!on) return; const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
