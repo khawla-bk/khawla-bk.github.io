@@ -16,7 +16,8 @@ document.querySelectorAll('.folio').forEach(f => {
   let W = 0, x = 0, y = 0, X = 0, Y = 0, used = false, seen = false, raf = 0;
   const lay = () => { W = pad.clientWidth; pale.style.width = W + 'px'; pale.style.height = pad.clientHeight + 'px'; if (!used) { X = x = W * NOTES[name][0][0] / 100; Y = y = pad.clientHeight * NOTES[name][0][1] / 100 + 20; } put(); };
   // A real mirror flips what lies under it about its own centre line
-  const put = () => { const r = glass.offsetWidth / 2; glass.style.transform = `translate(${x - r}px,${y - r}px)`; pale.style.transform = `translate(${x + r - 3}px,${r - y - 3}px) scaleX(-1)`; };
+  // The mirror may lean over the edge of the page, but never past the edge of the screen
+  const put = () => { const r = glass.offsetWidth / 2, room = Math.min(r * .6, Math.max(0, pad.getBoundingClientRect().left - 8)); x = Math.max(r - room, Math.min(W - r + room, x)); y = Math.max(r * .35, Math.min(pad.clientHeight - r * .65, y)); glass.style.transform = `translate(${x - r}px,${y - r}px)`; pale.style.transform = `translate(${x + r - 3}px,${r - y - 3}px) scaleX(-1)`; };
   const move = now => {
     raf = 0; if (!seen) return;
     if (!used && !still) { const n = NOTES[name], k = now / 3400, a = n[Math.floor(k) % n.length], b = n[(Math.floor(k) + 1) % n.length], m = Math.max(0, Math.min(1, (k % 1 - .6) / .4)), s = m * m * (3 - 2 * m); X = W * (a[0] + (b[0] - a[0]) * s) / 100; Y = pad.clientHeight * (a[1] + (b[1] - a[1]) * s) / 100; }

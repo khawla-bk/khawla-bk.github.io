@@ -159,7 +159,7 @@ const make = () => {
 
 let ready = null; try { ready = gl && make(); } catch (e) { console.warn(e); } // a graphics card that refuses the shader gets the plain engravings
 if (ready) {
-  let u = ready, tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, sailing = false, slow = 0, then = 0, beat = 0, bass = 0;
+  let u = ready, tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, sailing = false, slow = 0, quick = 0, wait = 90, rose = false, then = 0, beat = 0, bass = 0;
   const born = {};
   let queue = Promise.resolve();
   const load = i => {
@@ -190,7 +190,7 @@ if (ready) {
   const stage = $('.stage');
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; own = true; aim = [e.clientX / innerWidth, e.clientY / innerHeight]; dirty = true; stir(e.clientX, e.clientY); }, { passive: true });
   // A hand trailed in the river leaves rings
-  let wake0 = [0, 0]; const stir = (x, y, w = .55) => { if (!river || t < RIVER - .3 || t > RIVER + 1 || Math.hypot(x - wake0[0], y - wake0[1]) < 46) return; wake0 = [x, y]; river.drop(x / innerWidth, y / innerHeight, w); };
+  let wake0 = [0, 0]; const stir = (x, y, w = .6) => { if (!river || t < RIVER - .3 || t > RIVER + 1 || Math.hypot(x - wake0[0], y - wake0[1]) < 130) return; wake0 = [x, y]; river.drop(x / innerWidth, y / innerHeight, w); };
   stage.addEventListener('touchmove', e => stir(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
   stage.addEventListener('click', e => { if (e.target.closest('button,a')) return; strike = [e.clientX / innerWidth, e.clientY / innerHeight]; if (touch) { own = true; aim = [...strike]; } flash = 1; dirty = true; if (river && t > RIVER - .3) river.drop(...strike, 1.3); });
   // Enough pixels to look sharp, few enough to stay smooth
@@ -207,7 +207,10 @@ if (ready) {
     raf = 0; if (!on || document.hidden) { glide = false; read(); return; }
     const dt = Math.min(60, now - then); then = now;
     // Step the resolution down on machines that can't keep up, before drawing so the canvas never flashes
-    slow = dt > 24 ? slow + 1 : Math.max(0, slow - .5); if (slow > 14 && ease > .5) { ease *= .8; slow = 0; size(); }
+    // and back up once things run smoothly again. A hiccup while a picture is loading doesn't count.
+    const busy = Object.values(tex).includes(null); slow = busy ? 0 : dt > 24 ? slow + 1 : Math.max(0, slow - .5); quick = busy || dt > 20 ? 0 : quick + 1;
+    if (slow > 14 && ease > .6) { ease *= .8; slow = quick = 0; if (rose) wait = Math.min(6000, wait * 4); rose = false; size(); } // a climb that failed makes the next one more patient
+    else if (quick > wait && ease < 1) { ease = Math.min(1, ease / .8); quick = 0; rose = true; size(); }
     if (t !== goal) { t += (goal - t) * (still.matches ? 1 : 1 - Math.exp(-dt / 170)); if (Math.abs(goal - t) < .0004) t = goal; show(); dirty = true; }
     if (!still.matches || dirty || flash > .01) {
       if (!own && !still.matches) aim = [.64 + .16 * Math.sin(now / 3100), .38 + .1 * Math.sin(now / 2300)];

@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a090c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a090c'/%3E%3Cpath d='M9 27V14q0-5 7-10 7 5 7 10v13z' fill='%23e9b765'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=1229g">
+<link rel="stylesheet" href="style.css?v=1229g">
 </head>
 <body>
 <a class="skip" href="#projects">Skip the journey</a>
@@ -143,19 +143,19 @@
   </div>
   <ol id="loop" aria-label="How an agent works"></ol>
   <div class="bench">
-    <div class="ask">
+    <div class="ask"><div class="set">
       <h3>Set the rules</h3>
       <div id="rules" role="group" aria-label="Rules for the agent"></div>
       <h3>Ask for a change</h3>
       <div id="asks" role="group" aria-label="Requests"></div>
+      </div><div class="doing">
       <h3>What the agent does</h3>
       <ol id="trace" aria-live="polite"></ol>
-      <div id="verdict" class="row"></div>
-    </div>
+    </div></div>
     <div class="site">
       <p class="bar"><span id="site-state">Live</span><button id="undo" hidden>Roll back</button></p>
-      <div id="site"></div>
-      <div id="past" hidden><h3>Your drafts and decisions</h3><ol id="log"></ol></div>
+      <div class="leaf"><div id="site"></div><i id="wax" aria-hidden="true"></i><canvas id="ash" aria-hidden="true"></canvas><div id="verdict"></div></div>
+      <div id="past"><h3>Your drafts and decisions</h3><p id="past-none">Nothing yet. Every page you approve, reject or set aside is kept here, and you can go back to it.</p><ol id="log"></ol></div>
     </div>
   </div>
   <p class="note">The shop is invented and the agent is scripted, so no AI is called. Your drafts are saved in this browser only, and I never see them. <button id="again">Start over</button></p>
@@ -170,7 +170,7 @@
   <article class="two">
     <div class="folio" data-sheet="vitruvian"></div>
     <div class="say">
-      <h3>Health OS</h3>
+      <h3>Health OS <small class="wip">Work in progress</small></h3>
       <p class="lead">My gym tracker, which got out of hand. It now follows training, food, sleep, water and goals in one place.</p>
       <p>Tell it “2 eggs, 3 spoons of rigouta and a coffee” and an AI model, running on my own computer or through Claude, suggests the foods and amounts. It can’t produce a nutrition number, because its answer has no field for one. The app works that out from a sourced catalogue, and you confirm every line.</p>
       <ul>
@@ -330,30 +330,30 @@
   <form method="dialog"><button class="btn">Fold it back up</button></form>
 </dialog>
 
-<script src="store.js"></script>
-<script src="pulse.js"></script>
-<script src="plates.js"></script>
-<script src="descent.js"></script>
-<script src="crossing.js"></script>
-<script src="journey.js"></script>
-<script src="letters.js"></script>
-<script src="halo.js"></script>
-<script src="storm.js"></script>
-<script src="projects.js"></script>
-<script src="lab.js"></script>
-<script src="agents.js"></script>
-<script src="notebook.js"></script>
-<script src="anatomy.js"></script>
-<script src="skills.js"></script>
-<script src="stars.js"></script>
-<script src="myths.js"></script>
-<script src="sky.js"></script>
-<script src="ending.js"></script>
-<script src="rules.js"></script>
-<script src="puzzles.js"></script>
-<script src="chess.js"></script>
-<script src="maze.js"></script>
-<script src="pact.js"></script>
-<script src="sound.js"></script>
+<script src="store.js?v=1229g"></script>
+<script src="pulse.js?v=1229g"></script>
+<script src="plates.js?v=1229g"></script>
+<script src="descent.js?v=1229g"></script>
+<script src="crossing.js?v=1229g"></script>
+<script src="journey.js?v=1229g"></script>
+<script src="letters.js?v=1229g"></script>
+<script src="halo.js?v=1229g"></script>
+<script src="storm.js?v=1229g"></script>
+<script src="projects.js?v=1229g"></script>
+<script src="lab.js?v=1229g"></script>
+<script src="agents.js?v=1229g"></script>
+<script src="notebook.js?v=1229g"></script>
+<script src="anatomy.js?v=1229g"></script>
+<script src="skills.js?v=1229g"></script>
+<script src="stars.js?v=1229g"></script>
+<script src="myths.js?v=1229g"></script>
+<script src="sky.js?v=1229g"></script>
+<script src="ending.js?v=1229g"></script>
+<script src="rules.js?v=1229g"></script>
+<script src="puzzles.js?v=1229g"></script>
+<script src="chess.js?v=1229g"></script>
+<script src="maze.js?v=1229g"></script>
+<script src="pact.js?v=1229g"></script>
+<script src="sound.js?v=1229g"></script>
 </body>
 </html>

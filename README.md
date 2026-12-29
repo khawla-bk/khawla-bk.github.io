@@ -12,6 +12,8 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+The `?v=` after each script and stylesheet makes browsers fetch old and new files together, never a mix. Change it in `index.html` and `resume.html` before publishing.
+
 ## Where things are
 
 | File | What it does |

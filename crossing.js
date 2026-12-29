@@ -1,7 +1,7 @@
 // Charon's river. The engraving is cut into layers that slide apart as the boat moves, over water that carries rings and reflections.
 // Units: the width of the engraving is 1, x goes right, y goes down. The horizon is at SEA and everything flows out of EYE.
 const Crossing = (gl, layers, flat) => {
-  const SEA = 1072 / 1500, EYE = .425, DROPS = 18, light = Math.min(screen.width, screen.height) < 700;
+  const SEA = 1072 / 1500, EYE = .425, DROPS = 10, light = Math.min(screen.width, screen.height) < 700;
   const by = Object.fromEntries(layers.map(l => [l.name, l]));
   const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -51,15 +51,22 @@ void main(){
   vec2 s = gl_FragCoord.xy / res; s.y = 1. - s.y; float asp = res.x / res.y; vec2 P = view.xy + s * view.zw, lean = (lamp - .5) * vec2(.03, .012);
   vec2 e = (s - lamp) * vec2(asp, 1.), q = (s - strike) * vec2(asp, 1.); float r = length(e), flick = 1. + .07 * sin(time * 9.) * sin(time * 5.3) + .05 * sin(time * 17.) + beat * .6;
   float glow = flick * 1.35 * exp(-r * r * 9.), m = flash * 1.7 * exp(-dot(q, q) * 1.6); vec3 c; float ink;
+  // The boat, riding the swell
+  float a = .014 * sin(time * .62) + .006 * sin(time * 1.13 + 1.); vec2 mid = vec2(.55, .95), h = P + lean * .9 - mid - vec2(.004 * sin(time * .41), .007 * sin(time * .83) + .004 * sin(time * 1.31));
+  h /= 1. + .05 * p; h = mat2(cos(a), -sin(a), sin(a), cos(a)) * h + mid; vec2 u = (h - boxB.xy) / boxB.zw;
+  float spray = smoothstep(.62, .74, u.x) * smoothstep(.42, .52, u.y); vec2 g = cloud(h * vec2(16., 16.) + vec2(time * .5, time * .9)) - .5; float oar = smoothstep(.035, .06, abs(u.x - mix(.655, .845, (u.y - .37) / .57)));
+  u += g * vec2(.02, .034) * spray * oar;
+  vec4 hull = textureLod(boat, clamp(u, 0., 1.), max(0., log2(float(textureSize(boat, 0).y) / boxB.w * view.w / res.y) - .25)) * inside(u);
   float sea = SEA, d = P.y - sea;
-  if (d <= 0.) { c = back(P + lean * .35, 0., ink); c += warm(ink) * (glow + m) * smoothstep(0., .06, ink + .02); }
+  if (hull.a > .99) c = vec3(0);                                             // hidden behind the boat, so not worth drawing
+  else if (d <= 0.) { c = back(P + lean * .35, 0., ink); c += warm(ink) * (glow + m) * smoothstep(0., .06, ink + .02); }
   else {
-    float Z = .3 / max(d, .003), X = (P.x - EYE) * Z; vec2 n = vec2(0);
-    for (int i = 0; i < ${DROPS}; i++) {                                    // rings
-      vec4 k = drops[i]; if (k.w <= 0.) continue; vec2 g = vec2(X - k.x, Z - k.y); float far = length(g) + 1e-4, f = far - k.z * .42; if (abs(f) > .2) continue;
-      n += g / far * cos(f * 150.) * exp(-f * f * 170.) * k.w * exp(-k.z * .7) * 1.6;
+    float Z = .3 / max(d, .003), X = (P.x - EYE) * Z; vec2 n = vec2(0), rag = cloud(vec2(X, Z) * 2.2 + 5.) - .5;
+    for (int i = 0; i < ${DROPS}; i++) {                                    // one soft swell for each touch, ragged like real water: even stripes look like an optical illusion
+      vec4 k = drops[i]; if (k.w <= 0.) continue; vec2 g = vec2(X - k.x, Z - k.y); float far = length(g) + 1e-4, f = far - k.z * .34 + rag.x * .16, thin = 210. / (1. + k.z * 1.1); if (f * f * thin > 6.) continue;
+      n += g / far * f * sqrt(thin) * 2.3 * exp(-f * f * thin) * k.w * exp(-k.z * .8) * smoothstep(0., .3, k.z) * (.55 + rag.y * 1.5);
     }
-    n *= smoothstep(.03, .14, d);
+    n *= smoothstep(.04, .2, d) / (1. + length(n));
     float swell = sin(Z * 4.2 + travel * 9. + X * .8) * .6 + sin(Z * 2.3 + travel * 6. - X * 1.7 + 1.3) * .5 + sin(X * 3.1 + time * .7) * .25;
     vec2 v = vec2(P.x + lean.x - EYE, d) + vec2(sin(Z * 3. + time * .8) * .05, swell * .11 * (1. + bass * .5)) * d; vec2 tilt = n * vec2(.016, .010);
     float l = surface(v, tilt), low = clamp(l * 1.15 - .1, 0., 1.) * smoothstep(.002, .035, d);
@@ -68,19 +75,14 @@ void main(){
     for (int i = 0; i < ${light ? 2 : 3}; i++) { float j = (float(i) + hash(gl_FragCoord.xy + float(i))) * .33 - .5; mirror += back(vec2(P.x + lean.x * .35 + sway.x, sea - max(.001, d * (.92 + j * .5) + sway.y * (.3 + d * 2.))), 1.6, t); } mirror /= ${light ? '2.' : '3.'};
     float slant = 1. / (1. + d * 5.);
     c = cold(pow(low, 1.25)) * mix(.24, .40, smoothstep(0., .25, d)) * (1. + bass * .3) + mirror * (.5 + low * 1.25) * mix(.6, 1.2, slant);
-    float edge = clamp(n.x * -sign(e.x) * .6 - n.y * .8, -1., 1.); c *= 1. - .35 * max(0., -edge); c += cold(1.) * max(0., edge) * (.16 + .34 * low);
-    c += warm(pow(low, 1.2)) * (glow + m) * (.8 + edge * 1.6);
+    float edge = clamp(n.x * -clamp(e.x * 5., -1., 1.) * .6 - n.y * .8, -1., 1.); c *= 1. - .35 * max(0., -edge); c += cold(1.) * max(0., edge) * (.16 + .34 * low);
+    c += warm(pow(low, 1.2)) * (glow + m) * (.8 + edge * 1.1);
     float off = (P.x - (view.x + lamp.x * view.z)) * 9. / (1. + d * 3.), path = exp(-off * off) * smoothstep(.55, .85, low + n.y * .4); c += vec3(1., .62, .28) * path * .16 * flick;  // the lantern's own path on the water
     c = mix(c, mirror, exp(-d * 34.) * .8);
     vec2 B = (vec2(P.x + sway.x * .6, 1.985 - P.y - sway.y * .4) - boxB.xy) / boxB.zw; if (inside(B) > 0.) c *= 1. - .62 * texture(boat, B, 3.).a * smoothstep(.98, .5, B.y);
   }
-  // The boat, riding the swell
-  float a = .014 * sin(time * .62) + .006 * sin(time * 1.13 + 1.); vec2 mid = vec2(.55, .95), h = P + lean * .9 - mid - vec2(.004 * sin(time * .41), .007 * sin(time * .83) + .004 * sin(time * 1.31));
-  h /= 1. + .05 * p; h = mat2(cos(a), -sin(a), sin(a), cos(a)) * h + mid; vec2 u = (h - boxB.xy) / boxB.zw;
-  float spray = smoothstep(.62, .74, u.x) * smoothstep(.42, .52, u.y); vec2 g = cloud(h * vec2(16., 16.) + vec2(time * .5, time * .9)) - .5; float oar = smoothstep(.035, .06, abs(u.x - mix(.655, .845, (u.y - .37) / .57)));
-  u += g * vec2(.02, .034) * spray * oar;
   if (inside(u) > 0.) {
-    vec4 t = texture(boat, u); float k = pow(t.r, 1.2), w = .012;
+    vec4 t = hull; float k = pow(t.r, 1.2), w = .012;
     vec2 slope = vec2(textureLod(boat, u + vec2(w, 0), 4.).r - textureLod(boat, u - vec2(w, 0), 4.).r, textureLod(boat, u + vec2(0, w), 4.).r - textureLod(boat, u - vec2(0, w), 4.).r);
     float face = 1. - clamp(dot(slope, normalize(e + 1e-4)) * 1.9, -.6, .6), shine = 1. + spray * oar * (cloud(h * 9. + vec2(-time * .3, time * .8)).r - .4) * 1.6;
     vec3 b = cold(k) * .5 * (1. + bass * .3) * shine + warm(k) * (glow * face + m) * shine;
