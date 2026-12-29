@@ -1,0 +1,146 @@
+// The last door. Three seals guard it: the labyrinth, the chessboard and three stories in the sky.
+// Behind it, Doré's last plate of the Paradiso comes apart into stars, and the stars write a message, then the visitor's name.
+const Seals = (() => {
+const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TALES = { 'Corona Borealis': 'the crown', Taurus: 'the bull', Lyra: 'the lyre' }, KINDS = ['maze', 'chess', 'stars'];
+const was = Keep.get('seals', {}), have = { maze: was?.maze === true, chess: was?.chess === true, stars: Array.isArray(was?.stars) ? was.stars.filter(n => TALES[n]) : [] };
+const done = k => (k === 'stars' ? have.stars.length === 3 : have[k]), count = () => KINDS.filter(done).length;
+const said = $('#seal-said'), found = $('#found'), room = $('#last');
+let shown = null, hide = 0;
+
+const CLUE = {
+  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : 'The beast keeps this one. Find all eight pictures in the labyrinth, then follow the thread back out.',
+  chess: () => done('chess') ? 'The board’s seal is broken. Well played.' : 'The board keeps this one. Solve one problem, or beat the Turk.',
+  stars: () => done('stars') ? 'The sky’s seal is broken. You heard all three stories.' : `The sky keeps this one. Find the crown of the girl who gave the thread, the bull whose son built the labyrinth, and the lyre that moved Hades.${have.stars.length ? ` So far: ${have.stars.map(n => TALES[n]).join(' and ')}.` : ''}`
+};
+const PLACE = { maze: ['#maze', 'Go to the labyrinth'], chess: ['#chess', 'Go to the board'], stars: ['#after', 'Go to the sky'] };
+const paint = () => {
+  for (const b of document.querySelectorAll('#seals button')) { const k = b.dataset.k; b.classList.toggle('broken-open', done(k)); b.setAttribute('aria-pressed', shown === k); b.setAttribute('aria-label', `${b.textContent.trim()}, ${done(k) ? 'seal broken' : 'still sealed'}`); }
+  const all = count() === 3; $('#last-door').hidden = !all; said.classList.toggle('all', all);
+  if (shown) { said.textContent = CLUE[shown]() + ' '; if (!done(shown)) said.append(Object.assign(document.createElement('a'), { href: PLACE[shown][0], textContent: PLACE[shown][1] })); }
+  else said.textContent = all ? 'All three seals are broken. The door is open.' : 'There is one more door, under three seals. Touch a seal for its clue.';
+};
+$('#seals').onclick = e => { const b = e.target.closest('button'); if (!b) return; shown = shown === b.dataset.k ? null : b.dataset.k; paint(); };
+
+// A quiet word at the top of the screen when something is found
+const tell = (k, words, open) => {
+  clearTimeout(hide); const i = document.createElement('i'), p = document.createElement('p'); i.className = 'relic ' + k; i.setAttribute('aria-hidden', true); p.textContent = words; found.replaceChildren(i, p);
+  if (open) found.append(Object.assign(document.createElement('button'), { className: 'btn', textContent: 'Open the last door', onclick: enter }));
+  found.append(Object.assign(document.createElement('button'), { className: 'shut', textContent: 'Close', onclick: () => found.classList.remove('in') }));
+  found.classList.add('in'); if (!open) hide = setTimeout(() => found.classList.remove('in'), 8000);
+};
+const save = () => { Keep.set('seals', have); paint(); };
+const LEFT = ['', 'The first of three seals is broken.', 'The second seal is broken. One remains.', 'The last seal is broken.'];
+const win = (k, quiet) => { if (done(k)) return; have[k] = true; save(); if (!quiet) tell(k, LEFT[count()], count() === 3); };
+const star = n => {
+  if (!TALES[n] || have.stars.includes(n)) return; have.stars.push(n); save();
+  if (done('stars')) tell('stars', LEFT[count()], count() === 3); else tell('stars', `You found ${TALES[n]}. ${have.stars.length === 1 ? 'Two more stories' : 'One more story'} will break the sky’s seal.`);
+};
+
+// Behind the door
+const SAY = ['Thou hast crossed the river, outwitted the beast and read the stars.', 'Few come this far.', 'Write to me, for I would gladly know thy name.'];
+const VERT = `#version 300 es
+in vec4 path; in vec4 kind; uniform vec2 size, hand, heart; uniform float T, t, ring, wide, dense, beat, rise, fill; out vec4 tone;
+vec2 turn(vec2 p, float a){ float c=cos(a), s=sin(a); return vec2(c*p.x-s*p.y, s*p.x+c*p.y); }
+void main(){
+  float seed = kind.x, k = clamp((T - seed*1.1)/1.7, 0., 1.); k = k*k*k*(k*(k*6.-15.)+10.);
+  vec2 a = path.xy - heart, b = path.zw - heart; float far = length(a)/wide;
+  a = turn(a, ring*(1.-smoothstep(.55,1.,far))*(1.4-far));                   // the angels wheel around the light
+  vec2 p = heart + turn(mix(a,b,k), sin(k*3.14159)*(.5+seed*.9)*(1.-kind.w)); // and each star flies in a curve
+  p += vec2(sin(t*.7+seed*50.), cos(t*.6+seed*80.))*.5;
+  vec2 d = p - hand; p += normalize(d+.001)*30.*exp(-dot(d,d)/2400.)*(1.-kind.w);
+  float wink = .72 + .28*sin(t*(1.+seed*2.6)+seed*60.);
+  tone = vec4(mix(vec3(1.,.86,.62), vec3(.86,.92,1.), kind.w > .5 ? .9 : fract(seed*7.3)*.7), kind.z*wink*rise*(1.+beat*.6)*mix(1., 1.9-.7*fill, k*(1.-kind.w)));
+  gl_Position = vec4(p/size*vec2(2,-2)+vec2(-1,1), 0, 1); gl_PointSize = kind.y*dense*(1.+beat*.25)*mix(1., 1.4-.3*fill, k*(1.-kind.w));
+}`;
+const FRAG = `#version 300 es
+precision mediump float; in vec4 tone; out vec4 o;
+void main(){ float r = length(gl_PointCoord-.5)*2.; float a = tone.a*(smoothstep(1.,.25,r)); o = vec4(tone.rgb*a, a); }`;
+
+const canvas = room.querySelector('canvas'), plate = room.querySelector('img'), form = $('#thy-name'), field = $('#thy'), word = $('#last-said');
+let gl, U, N, path, kind, buf, W = 0, H = 0, dense = 1, open = false, id = 0, last = 0, clock = 0, T = 0, ring = 0, rise = 0, beat = 0, speed = 1, step = -1, text = '', fixed = 0, rose = null, fill = 1; // fill: how well the stars cover the letters; thin ones burn brighter
+const hand = [-999, -999];
+
+// Where the plate sits: full height, centred
+const frame = () => { const h = Math.max(H, 560), w = h * rose.width / rose.height; return [(W - w) / 2, H - h, w, h]; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fromPlate = n => {
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = 420; c.height = Math.round(420 * rose.height / rose.width); g.drawImage(rose, 0, 0, c.width, c.height);
+  const px = g.getImageData(0, 0, c.width, c.height).data, [x, y, w, h] = frame(), out = [];
+  for (let tries = 0; out.length < n && tries < n * 80; tries++) { const i = Math.floor(Math.random() * c.width), j = Math.floor(Math.random() * c.height), v = px[(j * c.width + i) * 4] / 255; if (Math.random() < v * v * v) out.push([x + (i + Math.random()) / c.width * w, y + (j + Math.random()) / c.height * h]); }
+  while (out.length < n) out.push([W / 2, H * .44]); return out;
+};
+// The words, as large as the space above the two travellers allows
+const fromText = (t, n) => {
+  const top = 74, room = [Math.min(W - 36, 1040), H * .665 - top], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); let lines, s = 118;
+  for (; s > 16; s -= 2) { g.font = `${s}px "IM Fell English","EB Garamond",serif`; lines = ['']; for (const w of t.split(/\s+/)) { const l = lines.at(-1), next = l ? l + ' ' + w : w; if (l && g.measureText(next).width > room[0]) lines.push(w); else lines[lines.length - 1] = next; } if (lines.length * s * 1.12 <= room[1] && lines.every(l => g.measureText(l).width <= room[0])) break; }
+  const f = 2, high = lines.length * s * 1.12; c.width = Math.ceil(W * f); c.height = Math.ceil(high * f + s * f); g.scale(f, f); g.font = `${s}px "IM Fell English","EB Garamond",serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, W / 2, s * 1.0 + i * s * 1.12));
+  const px = g.getImageData(0, 0, c.width, c.height).data, y0 = top + (room[1] - high) / 2, all = []; for (let i = 0; i < px.length / 4; i++) if (px[i * 4 + 3] > 130) all.push(i);
+  fill = Math.min(1, n / (all.length / f / f) * 1.5); shuffle(all); const out = []; for (let i = 0; i < n; i++) { const q = all[i % all.length] ?? 0; out.push([(q % c.width + Math.random()) / f, y0 + (Math.floor(q / c.width) + Math.random()) / f]); } return out;
+};
+const send = () => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[0]); gl.bufferData(gl.ARRAY_BUFFER, path, gl.DYNAMIC_DRAW); };
+const aim = (to, from) => { for (let i = fixed; i < N; i++) { const o = i * 4, e = from ? from[i - fixed] : [path[o + 2], path[o + 3]], q = to[i - fixed]; path[o] = e[0]; path[o + 1] = e[1]; path[o + 2] = q[0]; path[o + 3] = q[1]; } send(); };
+
+const ready = () => {
+  gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return false;
+  const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(x)); return false; } gl.attachShader(p, x); }
+  gl.bindAttribLocation(p, 0, 'path'); gl.bindAttribLocation(p, 1, 'kind'); gl.linkProgram(p); gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); buf = [gl.createBuffer(), gl.createBuffer()];
+  buf.forEach((b, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 0, 0); });
+  U = Object.fromEntries(['size', 'hand', 'heart', 'T', 't', 'ring', 'wide', 'dense', 'beat', 'rise', 'fill'].map(n => [n, gl.getUniformLocation(p, n)])); return true;
+};
+const measure = () => {
+  W = room.clientWidth; H = room.clientHeight; dense = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(W * dense); canvas.height = Math.round(H * dense);
+  // The real stars over Tunis stay where they are, behind the words
+  const now = Date.now(), sky = []; for (const [ra, dec, mag] of STARS) { const [alt, az] = Sky.altaz(ra, dec, now), x = W / 2 + (az - 180) / 200 * W, y = H * .8 * (1 - alt / 85); if (alt > 3 && x > 0 && x < W && y > 0) sky.push([x, y, mag]); }
+  const loose = W < 700 ? 15000 : 30000; fixed = sky.length; N = fixed + loose; path = new Float32Array(N * 4); kind = new Float32Array(N * 4);
+  sky.forEach(([x, y, m], i) => { path.set([x, y, x, y], i * 4); kind.set([Math.random(), Math.max(1.6, (5.4 - m) * 1.1), Math.min(.8, .2 + (5 - m) * .13), 1], i * 4); });
+  for (let i = fixed; i < N; i++) { const big = Math.random() < .035; kind.set([Math.random(), big ? 3.6 : 1.5 + Math.random() * .7, big ? .8 : .62, 0], i * 4); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf[1]); gl.bufferData(gl.ARRAY_BUFFER, kind, gl.STATIC_DRAW);
+};
+const draw = () => {
+  const [x, y, w, h] = frame(); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(U.size, W, H); gl.uniform2fv(U.hand, hand); gl.uniform2f(U.heart, x + w * .484, y + h * .442);
+  for (const [n, v] of [['T', T], ['t', clock], ['ring', ring], ['wide', h * .36], ['dense', dense], ['beat', beat], ['rise', rise], ['fill', fill]]) gl.uniform1f(U[n], v); gl.drawArrays(gl.POINTS, 0, N);
+};
+const FLIGHT = 2.8, REST = [4.4, 2.2];
+const ask = () => { room.classList.add('asking'); $('#last-skip').hidden = true; if (matchMedia('(hover:hover)').matches) field.focus({ preventScroll: true }); };
+const go = n => { step = n; text = SAY[n]; aim(fromText(text, N - fixed)); T = 0; speed = 1; };
+const tick = now => {
+  id = 0; if (!open) return; const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; T += dt * speed; rise += (1 - rise) * (1 - Math.exp(-dt * 1.1)); beat += (Pulse.high() - beat) * .3;
+  if (step === 0 && T < FLIGHT) { ring += dt * .16; if (T > -.9) room.classList.add('dim'); }
+  if (step >= 0 && step < 2 && T > FLIGHT + REST[step]) go(step + 1); else if (step === 2 && T > FLIGHT * .8 && !room.classList.contains('asking')) ask();
+  draw(); id = requestAnimationFrame(tick);
+};
+const begin = () => { room.classList.remove('asking', 'dim', 'named'); $('#last-skip').hidden = false; word.textContent = ''; ring = 0; rise = 0; clock = 0; speed = 1; step = 0; text = SAY[0]; aim(fromText(text, N - fixed), fromPlate(N - fixed)); T = -3.6; };
+const plain = () => { room.classList.add('plain', 'dim'); ask(); };
+async function enter() {
+  found.classList.remove('in'); if ($('#pit').classList.contains('in')) $('#leave').click();
+  room.className = ''; $('#last-skip').hidden = true; field.value = field.value || $('#who').value.trim(); room.showModal(); document.documentElement.style.overflow = 'hidden'; open = true;
+  rose = await Plates.get('rose').catch(() => null); if (!open) return; if (rose) plate.src = rose.src; await document.fonts?.ready; await document.fonts?.load('60px "IM Fell English"').catch(() => {}); if (!open) return;
+  room.classList.add('lit'); if (calm || !rose || !gl && !ready()) return plain();
+  measure(); begin(); last = performance.now(); if (!id) id = requestAnimationFrame(tick);
+}
+$('#last-door').onclick = enter;
+$('#last-skip').onclick = () => { room.classList.add('dim'); if (T < 0) T = 0; go(2); };
+$('#last-out').onclick = () => room.close();
+room.addEventListener('close', () => { open = false; document.documentElement.style.overflow = ''; });
+// A tap on the sky hurries the stars along
+canvas.addEventListener('click', () => { if (step >= 0 && step < 2) speed = 5; });
+canvas.addEventListener('pointermove', e => { hand[0] = e.clientX; hand[1] = e.clientY; });
+for (const n of ['pointerleave', 'pointercancel', 'pointerup']) canvas.addEventListener(n, e => { if (n !== 'pointerup' || e.pointerType !== 'mouse') hand[0] = hand[1] = -999; });
+canvas.addEventListener('webglcontextlost', () => { gl = null; if (open) plain(); });
+form.addEventListener('submit', e => {
+  e.preventDefault(); const n = field.value.trim(); if (!n) { word.textContent = 'The stars need a name to write.'; return field.focus(); }
+  room.classList.add('named'); word.textContent = `So it is written over Tunis. Well met, ${n}.`; if (room.classList.contains('plain')) { $('#last-words').textContent = n; return; }
+  step = 3; text = n; aim(fromText(n, N - fixed)); T = 0; if (matchMedia('(hover:none)').matches) field.blur();
+});
+$('#last-again').onclick = () => { if (room.classList.contains('plain')) { room.classList.remove('named'); word.textContent = ''; $('#last-words').textContent = SAY.join(' '); } else begin(); };
+// The name goes with them to the pact
+$('#last-pact').onclick = () => {
+  const who = $('#who'), n = field.value.trim(); room.close(); if (n && !who.disabled && !who.readOnly) { who.value = n; who.dispatchEvent(new Event('input', { bubbles: true })); }
+  $('#pact').scrollIntoView({ behavior: 'auto' }); (n ? $('#house') : who).focus({ preventScroll: true });
+};
+let wait = 0; addEventListener('resize', () => { if (!open || !gl || room.classList.contains('plain') || room.clientWidth === W && matchMedia('(hover:none)').matches) return; clearTimeout(wait); wait = setTimeout(() => { if (!open || !gl) return; const to = step < 0 ? 0 : step; measure(); const at = fromText(text, N - fixed); aim(at, at); step = to; T = Math.max(T, FLIGHT); draw(); }, 150); });
+document.addEventListener('visibilitychange', () => { if (open && gl && !document.hidden) last = performance.now(); });
+$('#last-words').textContent = SAY.join(' '); paint();
+return { win, star, get open() { return open; } };
+})();

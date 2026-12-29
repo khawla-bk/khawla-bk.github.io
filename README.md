@@ -21,6 +21,7 @@ The `?v=` after each script and stylesheet makes browsers fetch old and new file
 | `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
 | `descent.js` | The walk through the gate: an engraving cut into layers with real depth |
 | `crossing.js` | The river crossing with Charon: moving engraved water, rings, reflections and a castle that comes closer |
+| `menu.js` | The parchment menu on smaller screens |
 | `halo.js` | Halo: an old page rebuilt part by part, and the turning rings beside it |
 | `storm.js` | WHC Status: a lighthouse whose weather follows the toy console |
 | `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
@@ -33,6 +34,7 @@ The `?v=` after each script and stylesheet makes browsers fetch old and new file
 | `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent, and ten new problems a day |
 | `maze.js` | The labyrinth |
 | `pact.js` | The pact: a parchment to fill in, sign, seal in wax and send (through Web3Forms, or by the visitor's own email if that fails), or burn |
+| `lastdoor.js` | The three seals, and the hidden last door they guard: an engraving that comes apart into stars, which write a message and then the visitor's name |
 | `ending.js` | The way out: the last plate of the Inferno with depth, under the real stars over Tunis |
 | `plates/` | Engravings, drawings and stone, stored as image data; `plates/phone/` holds lighter copies for small screens |
 

@@ -17,7 +17,7 @@ const dayOf = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.getD
 const solved = new Set(); let day = 0, set = [];
 const draw = () => {
   day = dayOf(); set = Object.entries(PUZZLES).map(([kind, all]) => { const w = all[day % all.length].split(' '); return { kind, fen: w.slice(0, 4).join(' ') + ' 0 1', came: w[4], line: w.slice(5) }; });
-  const was = Keep.get('won'); solved.clear(); if (was?.day === day && Array.isArray(was.done)) was.done.forEach(i => set[i] && solved.add(i));
+  const was = Keep.get('won'); solved.clear(); if (was?.day === day && Array.isArray(was.done)) was.done.forEach(i => set[i] && solved.add(i)); if (solved.size) Seals.win('chess', true);
   $('#daily').textContent = `Ten problems for ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, from hard to cruel. New ones at midnight.`;
 };
 draw();
@@ -59,7 +59,7 @@ const attempt = m => {
   const u = Chess.push(s, m), mate = Chess.check(s) && !Chess.legal(s).length; Chess.pop(s, m, u);
   if (Chess.uci(m) !== line[step] && !mate) { const n = Chess.san(s, m); sel = null; paint(m[0]); return talk(`${n} is legal, but it lets them off. Look again.`); }
   const n = Chess.san(s, m); play(m); step++; tips = 0; save();
-  if (mate || step >= line.length) { over = true; solved.add(no); const all = solved.size === set.length; Keep.set('won', { day, done: [...solved] }); tally(no); talk(`${n}. ${mate ? 'Checkmate.' : 'That wins.'} ${all ? 'That’s all ten, and the board gives up its picture.' : `${solved.size} of today’s ${set.length} solved.`}`); bar.children[2].className = 'btn'; save(); paint(m[1]); return celebrate(mate ? s.k[s.t >> 3] : m[1], mate, all); }
+  if (mate || step >= line.length) { over = true; solved.add(no); Seals.win('chess'); const all = solved.size === set.length; Keep.set('won', { day, done: [...solved] }); tally(no); talk(`${n}. ${mate ? 'Checkmate.' : 'That wins.'} ${all ? 'That’s all ten, and the board gives up its picture.' : `${solved.size} of today’s ${set.length} solved.`}`); bar.children[2].className = 'btn'; save(); paint(m[1]); return celebrate(mate ? s.k[s.t >> 3] : m[1], mate, all); }
   busy = true; talk(`${n}. Good. Now the reply…`); paint(m[1]);
   job = setTimeout(() => { const r = find(line[step]), t = Chess.san(s, r); play(r); step++; busy = false; save(); talk(`They answer ${t}. ${step >= line.length - 1 ? 'Finish it.' : 'Keep going.'}`); paint(); }, 800);
 };
@@ -100,7 +100,7 @@ let hard = false;
 const sheet = () => { $('#moves').textContent = log.reduce((t, m, i) => t + (i % 2 ? ' ' : `${i ? '  ' : ''}${i / 2 + 1}. `) + m, ''); };
 const ended = () => {
   const stuck = !Chess.legal(s).length, k = Chess.key(s), left = [...s.b].filter(p => p && (p & 7) !== 6).map(p => p & 7); seen[k] = (seen[k] || 0) + 1;
-  if (stuck) { over = true; talk(!Chess.check(s) ? 'Stalemate. Nobody wins, and the Turk rolls his eyes.' : s.t ? 'Checkmate. You beat the Turk, which is more than Napoleon managed.' : 'Checkmate. The Turk bows. Napoleon lost to him too, so you’re in good company.'); }
+  if (stuck) { over = true; if (s.t && Chess.check(s)) Seals.win('chess'); talk(!Chess.check(s) ? 'Stalemate. Nobody wins, and the Turk rolls his eyes.' : s.t ? 'Checkmate. You beat the Turk, which is more than Napoleon managed.' : 'Checkmate. The Turk bows. Napoleon lost to him too, so you’re in good company.'); }
   else if (s.h >= 100 || seen[k] > 2 || !left.length || left.length === 1 && (left[0] === 2 || left[0] === 3)) { over = true; talk('A draw. The Turk accepts it with a nod.'); }
   return over;
 };

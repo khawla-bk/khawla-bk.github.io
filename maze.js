@@ -84,7 +84,7 @@ const free = (x, y) => { for (const [a, b] of [[-.55, -.55], [.55, -.55], [-.55,
 const step = () => {
   const c = [cell(me.x), cell(me.y)], l = trail.at(-1); if (c[0] === l[0] && c[1] === l[1]) return; const i = trail.findIndex(t => t[0] === c[0] && t[1] === c[1]);
   if (i >= 0) trail.length = i + 1; else if (Math.abs(c[0] - l[0]) + Math.abs(c[1] - l[1]) === 1) trail.push(c); else return; seenCells.add(at(...c)); string();
-  if (found.size === WORKS.length && c[0] === START[0] && c[1] === START[1]) { out = true; Keep.drop('maze'); $('#card').className = 'show'; $('#card').replaceChildren(Object.assign(document.createElement('b'), { textContent: 'You found your way out' }), Object.assign(document.createElement('span'), { textContent: 'Eight pictures, one thread, no Minotaur. Theseus had help and still forgot to say thank you. So: thank you for playing.' })); tell(); }
+  if (found.size === WORKS.length && c[0] === START[0] && c[1] === START[1]) { out = true; Seals.win('maze'); Keep.drop('maze'); $('#card').className = 'show'; $('#card').replaceChildren(Object.assign(document.createElement('b'), { textContent: 'You found your way out' }), Object.assign(document.createElement('span'), { textContent: 'Eight pictures, one thread, no Minotaur. Theseus had help and still forgot to say thank you. So: thank you for playing.' })); tell(); }
 };
 const tell = () => { $('#count').textContent = out ? 'Out of the labyrinth' : found.size === WORKS.length ? 'All eight found. Follow the thread back.' : `${found.size} of ${WORKS.length} found`; };
 const map = () => {

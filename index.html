@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a090c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a090c'/%3E%3Cpath d='M9 27V14q0-5 7-10 7 5 7 10v13z' fill='%23e9b765'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1229g">
-<link rel="stylesheet" href="style.css?v=1229g">
+<link rel="stylesheet" href="fonts/fonts.css?v=1229h">
+<link rel="stylesheet" href="style.css?v=1229h">
 </head>
 <body>
 <a class="skip" href="#projects">Skip the journey</a>
@@ -27,7 +27,7 @@
 <header>
   <a class="me" href="#top">Khawla Ben Kadida</a>
   <nav aria-label="Main">
-    <a href="#projects">Projects</a><a href="#agents">Agents</a><a href="#notebook">Notebook</a><a href="#skills">Skills</a><a href="#after">Sky</a><a href="#chess">Chess</a><a href="#maze">Labyrinth</a><a href="#pact">Parley</a><button id="sound" aria-pressed="false">Music off</button><input id="vol" type="range" min="0" max="100" aria-label="Music volume" hidden><a class="btn" href="resume.html">Résumé</a>
+    <a href="#projects">Projects</a><a href="#agents">Agents</a><a href="#notebook">Notebook</a><a href="#skills">Skills</a><a href="#after">Sky</a><a href="#chess">Chess</a><a href="#maze">Labyrinth</a><a href="#pact">Parley</a><button id="menu" aria-haspopup="dialog">Menu</button><button id="sound" aria-pressed="false">Music off</button><input id="vol" type="range" min="0" max="100" aria-label="Music volume" hidden><a class="btn" href="resume.html">Résumé</a>
   </nav>
 </header>
 
@@ -318,7 +318,10 @@
     <h2>You made it out. Shall we talk?</h2>
     <p class="dante">“Thence we came forth to rebehold the stars.” <cite>The last line of Dante’s <i>Inferno</i>, in Longfellow’s translation</cite></p>
     <p class="mail"><a href="mailto:parley@khawlabenkadida.dev">parley@khawlabenkadida.dev</a></p>
-    <p class="row"><button class="btn" id="copy">Copy the address</button><a href="https://www.linkedin.com/in/khawla-ben-kadida-113165178/">LinkedIn</a><a href="https://github.com/khawla-bk">GitHub</a><a href="resume.html">Read the résumé</a><a href="#top">Back to the gate</a></p>
+    <p class="row"><button class="btn" id="copy">Copy the address</button><a href="https://www.linkedin.com/in/khawla-ben-kadida-113165178/">LinkedIn</a><a href="https://github.com/khawla-bk">GitHub</a><a href="resume.html">Résumé</a><a href="#top">Back to the gate</a></p>
+    <div id="seals" role="group" aria-label="Three seals"><button data-k="maze"><i class="relic maze" aria-hidden="true"></i>The beast</button><button data-k="chess"><i class="relic chess" aria-hidden="true"></i>The board</button><button data-k="stars"><i class="relic stars" aria-hidden="true"></i>The sky</button></div>
+    <p id="seal-said" aria-live="polite"></p>
+    <p class="row"><button class="btn" id="last-door" hidden>Open the last door</button></p>
     <p class="tunis">The small stars are the real ones, over Tunis right now.</p>
     <details><summary>Pictures, music and other credits</summary><p>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons, the Internet Archive and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824, public domain, from the Library of Congress. Charon’s fare is a silver tetradrachm from Sicily, 4th century BC, from the Cleveland Museum of Art (CC0). The pact shows <i>Faust</i>, etched by Rembrandt around 1652, from the National Gallery of Art (CC0), and is written on a blank leaf of the Towneley Lectionary, 16th century, from the New York Public Library, public domain. Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</p></details>
   </div>
@@ -330,30 +333,51 @@
   <form method="dialog"><button class="btn">Fold it back up</button></form>
 </dialog>
 
-<script src="store.js?v=1229g"></script>
-<script src="pulse.js?v=1229g"></script>
-<script src="plates.js?v=1229g"></script>
-<script src="descent.js?v=1229g"></script>
-<script src="crossing.js?v=1229g"></script>
-<script src="journey.js?v=1229g"></script>
-<script src="letters.js?v=1229g"></script>
-<script src="halo.js?v=1229g"></script>
-<script src="storm.js?v=1229g"></script>
-<script src="projects.js?v=1229g"></script>
-<script src="lab.js?v=1229g"></script>
-<script src="agents.js?v=1229g"></script>
-<script src="notebook.js?v=1229g"></script>
-<script src="anatomy.js?v=1229g"></script>
-<script src="skills.js?v=1229g"></script>
-<script src="stars.js?v=1229g"></script>
-<script src="myths.js?v=1229g"></script>
-<script src="sky.js?v=1229g"></script>
-<script src="ending.js?v=1229g"></script>
-<script src="rules.js?v=1229g"></script>
-<script src="puzzles.js?v=1229g"></script>
-<script src="chess.js?v=1229g"></script>
-<script src="maze.js?v=1229g"></script>
-<script src="pact.js?v=1229g"></script>
-<script src="sound.js?v=1229g"></script>
+<div id="found" role="status"></div>
+
+<dialog id="chart-of" aria-labelledby="chart-t">
+  <h2 id="chart-t">Where to?</h2>
+  <ol></ol>
+  <p class="row"><button id="tune">Play the music</button><button id="chart-shut">Fold it up</button></p>
+</dialog>
+
+<dialog id="last" aria-label="The last door">
+  <img alt=""><canvas aria-hidden="true"></canvas>
+  <p id="last-words"></p>
+  <div class="foot">
+    <p id="last-said" role="status"></p>
+    <form id="thy-name"><input id="thy" aria-label="Thy name" placeholder="thy name" maxlength="40" autocomplete="name" spellcheck="false"><button class="btn">Write it in the stars</button></form>
+    <p class="row"><button id="last-pact">Make a pact with me</button><button id="last-again">Read it again</button></p>
+  </div>
+  <p class="row top"><button id="last-skip" hidden>Skip ahead</button><button id="last-out">Close</button></p>
+</dialog>
+
+<script src="store.js?v=1229h"></script>
+<script src="menu.js?v=1229h"></script>
+<script src="pulse.js?v=1229h"></script>
+<script src="plates.js?v=1229h"></script>
+<script src="descent.js?v=1229h"></script>
+<script src="crossing.js?v=1229h"></script>
+<script src="journey.js?v=1229h"></script>
+<script src="letters.js?v=1229h"></script>
+<script src="halo.js?v=1229h"></script>
+<script src="storm.js?v=1229h"></script>
+<script src="projects.js?v=1229h"></script>
+<script src="lab.js?v=1229h"></script>
+<script src="agents.js?v=1229h"></script>
+<script src="notebook.js?v=1229h"></script>
+<script src="anatomy.js?v=1229h"></script>
+<script src="skills.js?v=1229h"></script>
+<script src="lastdoor.js?v=1229h"></script>
+<script src="stars.js?v=1229h"></script>
+<script src="myths.js?v=1229h"></script>
+<script src="sky.js?v=1229h"></script>
+<script src="ending.js?v=1229h"></script>
+<script src="rules.js?v=1229h"></script>
+<script src="puzzles.js?v=1229h"></script>
+<script src="chess.js?v=1229h"></script>
+<script src="maze.js?v=1229h"></script>
+<script src="pact.js?v=1229h"></script>
+<script src="sound.js?v=1229h"></script>
 </body>
 </html>

@@ -77,7 +77,7 @@ if (typeof document !== 'undefined') {
     // Brass rim, engraved like an astrolabe
     g.strokeStyle = '#8a6c38'; for (const [r, w] of [[23, 1.5], [4, 1.5]]) { g.lineWidth = w; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - r, 0, 7); g.stroke(); }
     const spin = off / 1440 * 360; for (let i = 0; i < 360; i += 5) { if (i % 90 < 6 || i % 90 > 84) continue; const a = i * R, l = i % 15 ? 5 : 10; g.lineWidth = 1; g.beginPath(); g.moveTo(S / 2 + Math.cos(a) * (S / 2 - 22), S / 2 + Math.sin(a) * (S / 2 - 22)); g.lineTo(S / 2 + Math.cos(a) * (S / 2 - 22 + l), S / 2 + Math.sin(a) * (S / 2 - 22 + l)); g.stroke(); }
-    { const a = (-90 - spin) * R, r = S / 2 - 13; g.fillStyle = '#c23a40'; g.beginPath(); g.arc(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, 6, 0, 7); g.fill(); }
+    { const a = (-90 - spin) * R, r = S / 2 - 29; g.fillStyle = '#c23a40'; g.beginPath(); g.arc(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, 5, 0, 7); g.fill(); }
     // The visitor's own constellation, tied to real stars so it moves with them
     if (mine.length) { const P = mine.map(i => Sky.altaz(STARS[i][0], STARS[i][1], t)); g.strokeStyle = g.fillStyle = '#e9b765'; g.lineWidth = 2; g.beginPath(); P.forEach((a, i) => a[0] > 0 && i && P[i - 1][0] > 0 && (g.moveTo(...xy(P[i - 1])), g.lineTo(...xy(a)))); g.stroke(); P.forEach(a => { if (a[0] > 0) { g.beginPath(); g.arc(...xy(a), 4.5, 0, 7); g.fill(); } }); }
     // Names keep out of each other's way: below, above, right, then left
@@ -101,12 +101,12 @@ if (typeof document !== 'undefined') {
     $('#up').textContent = lead + (cons.length ? `High up: ${list(cons)}. ` : '') + (seen.length ? `Also above the horizon: ${list(seen)}.` : '');
     $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(t) + ', Tunis';
   };
-  const tell = n => {
-    const m = MYTHS[n]; if (!m) return; told = n; $('#myth-t').textContent = `${called(n)}, ${m[0]}`; $('#myth-b').textContent = m[1]; $('#myth-n').textContent = m[2] || ''; cv.setAttribute('aria-label', `Live map of the stars above Tunis, with ${called(n)} marked in gold`);
+  const tell = (n, quiet) => {
+    const m = MYTHS[n]; if (!m) return; told = n; if (!quiet) Seals.star(n); $('#myth-t').textContent = `${called(n)}, ${m[0]}`; $('#myth-b').textContent = m[1]; $('#myth-n').textContent = m[2] || ''; cv.setAttribute('aria-label', `Live map of the stars above Tunis, with ${called(n)} marked in gold`);
     if (calm) return draw(); const from = performance.now(), id = ++going; const step = at => { if (id !== going) return; trace = Math.max(0, Math.min(1, (at - from) / 900)); draw(); if (trace < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let going = 0;
-  const heard = new Set(), another = () => { let up = hits.filter(h => MYTHS[h[0]] && h[4] > 15 && h[0] !== told && !heard.has(h[0])).sort((a, b) => b[4] - a[4]); if (!up.length) { heard.clear(); up = hits.filter(h => MYTHS[h[0]] && h[0] !== told); } if (up[0]) { heard.add(up[0][0]); tell(up[0][0]); } };
+  const heard = new Set(), another = quiet => { let up = hits.filter(h => MYTHS[h[0]] && h[4] > 15 && h[0] !== told && !heard.has(h[0])).sort((a, b) => b[4] - a[4]); if (!up.length) { heard.clear(); up = hits.filter(h => MYTHS[h[0]] && h[0] !== told); } if (up[0]) { heard.add(up[0][0]); tell(up[0][0], quiet); } };
   const away = (x, y, a, b) => { const u = b[0] - a[0], v = b[1] - a[1], f = Math.max(0, Math.min(1, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1))); return Math.hypot(a[0] + u * f - x, a[1] + v * f - y); };
   const point = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = 34, n = null;
     for (const h of hits) { const d = h[5] ? Math.min(...h[5].map(([a, b]) => away(x, y, a, b))) : Math.hypot(h[2][0] - x, h[2][1] - y) - 14; if (d < best) { best = d; n = h[0]; } }
@@ -131,11 +131,11 @@ if (typeof document !== 'undefined') {
   });
   cv.addEventListener('pointerup', e => { if (turn && Math.hypot(e.clientX - turn[2], e.clientY - turn[3]) < 8) { const n = point(e); if (n) tell(n); } turn = null; });
   cv.addEventListener('pointercancel', () => turn = null);
-  $('#tale').onclick = another;
+  $('#tale').onclick = () => another();
   $('#draw').onclick = e => { drawing = !drawing; hot = null; e.currentTarget.setAttribute('aria-pressed', drawing); e.currentTarget.textContent = drawing ? 'Done drawing' : 'Draw your own constellation'; draw(); };
   $('#wipe').onclick = e => { mine.length = 0; e.currentTarget.hidden = true; draw(); };
   $('#hour').oninput = e => { off = +e.target.value; draw(); };
   $('#now').onclick = () => { off = 0; $('#hour').value = 0; draw(); };
-  let first = true; new ResizeObserver(() => { draw(); if (first && S) { first = false; another(); } }).observe(cv);
+  let first = true; new ResizeObserver(() => { draw(); if (first && S) { first = false; another(true); } }).observe(cv);
   setInterval(draw, 6e4); document.fonts?.ready.then(draw);
 }

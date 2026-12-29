@@ -71,7 +71,7 @@ const start = async () => {
     gl.uniform4f(U.trail, from[0] - way * 380, from[1] + way * 182, go ? Math.sin(life * Math.PI) * .9 : 0, 0); gl.uniform1f(U.t, clock); gl.uniform1f(U.rise, rise); gl.uniform1f(U.dense, dense); gl.uniform1f(U.beat, beat); gl.uniform1f(U.bass, bass); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => {
-    id = 0; if (!on) return; const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    id = 0; if (!on) return; if (Seals.open) return void (id = requestAnimationFrame(tick)); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
     const r = foot.getBoundingClientRect(), shown = Math.min(1, Math.max(0, (innerHeight - r.top) / Math.min(innerHeight, r.height) * 1.25 - .25)); rise += (shown - rise) * (1 - Math.exp(-dt * 1.6));
     for (const i of [0, 1]) look[i] += (aim[i] + .22 * Math.sin(clock * (.21 + i * .1)) - look[i]) * (1 - Math.exp(-dt * 2.6));
     beat += (Pulse.high() - beat) * .35; bass += (Pulse.low() - bass) * .25; paint(); id = requestAnimationFrame(tick);
