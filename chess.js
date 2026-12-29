@@ -1,4 +1,4 @@
-// The chessboard: 22 problems, or a whole game against the Turk.
+// The chessboard: six new problems every day, or a whole game against the Turk.
 {
 const $ = q => document.querySelector(q), KIND = 'pnbrqk', WORD = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
 const PIECES = {
@@ -12,7 +12,15 @@ const PIECES = {
 document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ivory" x1="0" x2="1"><stop offset="0" stop-color="#8f8266"/><stop offset=".4" stop-color="#ece2ca"/><stop offset="1" stop-color="#93866a"/></linearGradient><linearGradient id="ebony" x1="0" x2="1"><stop offset="0" stop-color="#0c0a0b"/><stop offset=".38" stop-color="#5a4a45"/><stop offset="1" stop-color="#0d0b0c"/></linearGradient></defs></svg>');
 const board = $('#chessboard'), says = $('#talk'), bar = $('#chess-b');
 let s, turk = false, sel = null, last = [], flip = false, busy = false, over = false, no = 0, line = [], step = 0, tips = 0, seen = {}, log = [], past = [], job = 0, asked = 0;
-const solved = new Set(); { let was = Keep.get('solved'); if (!was) try { was = JSON.parse(localStorage.solved || '[]'); } catch {} if (Array.isArray(was)) was.forEach(i => PUZZLES[i] && solved.add(i)); }
+// Today's six: the same for everyone, changing at the visitor's own midnight
+const dayOf = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+const solved = new Set(); let day = 0, six = [];
+const draw = () => {
+  day = dayOf(); six = Object.entries(PUZZLES).map(([kind, all]) => { const w = all[day % all.length].split(' '); return { kind, fen: w.slice(0, 4).join(' ') + ' 0 1', came: w[4], line: w.slice(5) }; });
+  const was = Keep.get('solved'); solved.clear(); if (was?.day === day && Array.isArray(was.done)) was.done.forEach(i => six[i] && solved.add(i));
+  $('#daily').textContent = `Six problems for ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}. New ones at midnight.`;
+};
+draw();
 const talk = t => says.textContent = t;
 const button = (t, f, main) => { const b = Object.assign(document.createElement('button'), { textContent: t, onclick: f }); if (main) b.className = 'btn'; return b; };
 
@@ -30,17 +38,17 @@ const paint = focus => {
 const play = m => { last = [m[0], m[1]]; sel = null; Chess.push(s, m); };
 
 // The problem, the position in it and the game against the Turk all survive a refresh
-const save = () => { if (turk) Keep.set('turk', { hard, moves: past.map(p => Chess.uci(p[0])) }); Keep.set('chess', { turk, no, step: turk || over ? 0 : step }); };
+const save = () => { if (turk) Keep.set('turk', { hard, moves: past.map(p => Chess.uci(p[0])) }); Keep.set('chess', { turk, day, no, step: turk || over ? 0 : step }); };
 
 // Problems
-const GOAL = { mateIn1: 'Mate in one', mateIn2: 'Mate in two', mateIn3: 'Mate in three', sacrifice: 'Give something up to win more', fork: 'Attack two things at once' };
+const GOAL = { mateIn1: 'Mate in one', mateIn2: 'Mate in two', mateIn3: 'Mate in three', skewer: 'Attack one piece to win the one behind it', sacrifice: 'Give something up to win more', fork: 'Attack two things at once' };
 const tally = () => {
-  $('#tally').replaceChildren(...PUZZLES.map((p, i) => { const li = document.createElement('li'), b = button(i + 1, () => puzzle(i)); b.className = (solved.has(i) ? 'done' : '') + (i === no ? ' at' : ''); b.setAttribute('aria-label', `Problem ${i + 1}, ${GOAL[p[2]].toLowerCase()}${solved.has(i) ? ', solved' : ''}`); li.append(b); return li; }));
+  $('#tally').replaceChildren(...six.map((p, i) => { const li = document.createElement('li'), b = button(i + 1, () => puzzle(i)); b.className = (solved.has(i) ? 'done' : '') + (i === no ? ' at' : ''); b.setAttribute('aria-label', `Problem ${i + 1}, ${GOAL[p.kind].toLowerCase()}${solved.has(i) ? ', solved' : ''}`); li.append(b); return li; }));
 };
 const puzzle = i => {
-  clearTimeout(job); turk = false; no = i; const [fen, sol, kind] = PUZZLES[i]; s = Chess.load(fen); line = sol.split(' '); step = tips = 0; sel = null; last = []; busy = over = false; flip = s.t === 8;
-  $('#blurb').textContent = `${GOAL[kind]}. You play ${flip ? 'black' : 'white'}.`; talk(solved.size ? `${solved.size} of ${PUZZLES.length} solved so far.` : 'Pick a piece, then a square.');
-  bar.replaceChildren(button('Give me a hint', hint), button('Start this one over', () => puzzle(no)), button('Next problem', () => puzzle((no + 1) % PUZZLES.length))); $('#moves').textContent = ''; $('#tally').hidden = false; tally(); paint(); save();
+  clearTimeout(job); if (day !== dayOf()) { draw(); i = 0; } turk = false; no = i; const { fen, came, kind } = six[i]; s = Chess.load(fen); line = six[i].line; step = tips = 0; play(find(came)); busy = over = false; flip = s.t === 8;
+  $('#blurb').textContent = `${GOAL[kind]}. You play ${flip ? 'black' : 'white'}.`; talk(solved.size ? `${solved.size} of today’s ${six.length} solved.` : 'Pick a piece, then a square.');
+  bar.replaceChildren(button('Give me a hint', hint), button('Start this one over', () => puzzle(no)), button('Next problem', () => puzzle((no + 1) % six.length))); $('#moves').textContent = ''; $('#tally').hidden = $('#daily').hidden = false; tally(); paint(); save();
 };
 const find = u => Chess.legal(s).find(m => Chess.uci(m) === u);
 const hint = () => {
@@ -51,7 +59,7 @@ const attempt = m => {
   const u = Chess.push(s, m), mate = Chess.check(s) && !Chess.legal(s).length; Chess.pop(s, m, u);
   if (Chess.uci(m) !== line[step] && !mate) { const n = Chess.san(s, m); sel = null; paint(m[0]); return talk(`${n} is legal, but it lets them off. Look again.`); }
   const n = Chess.san(s, m); play(m); step++; tips = 0; save();
-  if (mate || step >= line.length) { over = true; solved.add(no); Keep.set('solved', [...solved]); tally(); talk(`${n}. ${mate ? 'Checkmate.' : 'That wins.'} ${solved.size === PUZZLES.length ? 'You have solved all of them. We should play a real game.' : `${solved.size} of ${PUZZLES.length} solved.`}`); bar.lastChild.className = 'btn'; save(); return paint(m[1]); }
+  if (mate || step >= line.length) { over = true; solved.add(no); Keep.set('solved', { day, done: [...solved] }); tally(); talk(`${n}. ${mate ? 'Checkmate.' : 'That wins.'} ${solved.size === six.length ? 'That’s all six. Come back tomorrow, or see if you can beat the Turk.' : `${solved.size} of today’s ${six.length} solved.`}`); bar.lastChild.className = 'btn'; save(); return paint(m[1]); }
   busy = true; talk(`${n}. Good. Now the reply…`); paint(m[1]);
   job = setTimeout(() => { const r = find(line[step]), t = Chess.san(s, r); play(r); step++; busy = false; save(); talk(`They answer ${t}. Finish it.`); paint(); }, 800);
 };
@@ -77,7 +85,7 @@ const reply = () => {
   }, 420);
 };
 const game = () => {
-  clearTimeout(job); asked++; turk = true; s = Chess.load(Chess.START); sel = null; last = []; log = []; past = []; seen = {}; flip = busy = over = false; $('#tally').hidden = true; sheet();
+  clearTimeout(job); asked++; turk = true; s = Chess.load(Chess.START); sel = null; last = []; log = []; past = []; seen = {}; flip = busy = over = false; $('#tally').hidden = $('#daily').hidden = true; sheet();
   $('#blurb').textContent = 'The Turk was a chess-playing machine built in 1770. It toured Europe and beat Napoleon, with a person hidden inside. This one is only JavaScript.'; talk('You have white. The Turk waits.');
   const level = button(hard ? 'He’s playing seriously' : 'He’s going easy on you', e => { hard = !hard; e.currentTarget.textContent = hard ? 'He’s playing seriously' : 'He’s going easy on you'; save(); }); level.title = 'Switch strength';
   bar.replaceChildren(level, button('Take back a move', () => { if (busy || past.length < 2) return; over = false; const k = Chess.key(s); if (seen[k]) seen[k]--; const n = past.length % 2 ? 1 : 2; for (let i = 0; i < n; i++) { const [m, u, l] = past.pop(); Chess.pop(s, m, u); last = l; log.pop(); } sel = null; sheet(); save(); talk('He pretends not to notice. Your move.'); paint(); }), button('New game', () => { game(); save(); })); paint();
@@ -98,9 +106,12 @@ board.onclick = e => {
   log.push(Chess.san(s, m)); past.push([m, Chess.push(s, m), last]); last = [m[0], m[1]]; sel = null; sheet(); save(); if (ended()) paint(q); else reply();
 };
 board.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key], i = [...board.children].indexOf(document.activeElement); if (d && board.children[i + d]) { e.preventDefault(); board.children[i + d].focus(); } });
-const mode = t => { $('#m-puz').setAttribute('aria-pressed', !t); $('#m-turk').setAttribute('aria-pressed', t); if (t) comeBack(); else { asked++; puzzle([...PUZZLES.keys()].find(i => !solved.has(i)) ?? 0); } };
+const mode = t => { $('#m-puz').setAttribute('aria-pressed', !t); $('#m-turk').setAttribute('aria-pressed', t); if (t) comeBack(); else { asked++; puzzle([...six.keys()].find(i => !solved.has(i)) ?? 0); } };
 $('#m-puz').onclick = () => mode(false); $('#m-turk').onclick = () => mode(true);
-{ const was = Keep.get('chess'); if (was?.turk) mode(true); else { mode(false); if (PUZZLES[was?.no]) { puzzle(was.no); if (was.step > 0) pickUp(was.step); } } }
+{ const was = Keep.get('chess'); if (was?.turk) mode(true); else { mode(false); if (was?.day === day && six[was.no]) { puzzle(was.no); if (was.step > 0) pickUp(was.step); } } }
+
+// Someone who left the page open overnight finds the new six waiting
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !turk && day !== dayOf()) puzzle(0); });
 
 $('#copy').onclick = async e => {
   const b = e.currentTarget;
