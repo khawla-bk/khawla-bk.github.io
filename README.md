@@ -50,3 +50,9 @@ The `?v=` after each script and stylesheet makes browsers fetch old and new file
 - Star catalogue: d3-celestial by Olaf Frohn (BSD 3-Clause)
 - three.js (MIT)
 - Fonts: SIL Open Font License
+
+## Rights
+
+© 2026 Khawla Ben Kadida. All rights reserved.
+
+You are welcome to read the code and learn from it. Please do not copy, republish or reuse the site, its writing or its code without my written permission. The works listed under Credits belong to their makers or to the public, and keep their own licences.
