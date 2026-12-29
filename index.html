@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://api.web3forms.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Khawla Ben Kadida</title>
@@ -27,7 +27,7 @@
 <header>
   <a class="me" href="#top">Khawla Ben Kadida</a>
   <nav aria-label="Main">
-    <a href="#projects">Projects</a><a href="#agents">Agents</a><a href="#notebook">Notebook</a><a href="#skills">Skills</a><a href="#after">Sky</a><a href="#chess">Chess</a><a href="#maze">Labyrinth</a><button id="sound" aria-pressed="false">Music off</button><input id="vol" type="range" min="0" max="100" aria-label="Music volume" hidden><a class="btn" href="resume.html">Résumé</a>
+    <a href="#projects">Projects</a><a href="#agents">Agents</a><a href="#notebook">Notebook</a><a href="#skills">Skills</a><a href="#after">Sky</a><a href="#chess">Chess</a><a href="#maze">Labyrinth</a><a href="#pact">Parley</a><button id="sound" aria-pressed="false">Music off</button><input id="vol" type="range" min="0" max="100" aria-label="Music volume" hidden><a class="btn" href="resume.html">Résumé</a>
   </nav>
 </header>
 
@@ -196,18 +196,17 @@
   <canvas aria-hidden="true"></canvas>
   <div class="two">
     <h2>What I bring to a team</h2>
-    <p class="lead">I lead seven developers, backend and frontend, on product-based projects. I mentor, review code, settle architecture questions, and I still build.</p>
+    <p class="lead">I lead seven developers, backend and frontend, on product-based projects. I mentor, review code, settle architecture questions, and I still build. I do it in English, French or Arabic.</p>
   </div>
   <div id="chapters" role="group" aria-label="Where I used them"><button data-at="gogeo" aria-pressed="false">GOGeo</button><button data-at="pulp" aria-pressed="false">Pulp Ground</button><button data-at="irwise" aria-pressed="false">Irwise</button><button data-at="whc" aria-pressed="false">Web Hosting Canada</button><button data-at="own" aria-pressed="false">My own projects</button></div>
   <p id="chapter-said" aria-live="polite">Choose a chapter, and the skills I used there turn to gold.</p>
   <dl>
-    <div class="lead-row"><dt>Leadership and ways of working</dt><dd><ul><li data-at="whc">Team leadership</li><li data-at="whc">Mentoring</li><li data-at="whc">Code review</li><li data-at="whc">Architecture decisions</li><li data-at="whc">Jira</li><li data-at="whc">Confluence</li><li data-at="irwise whc own">Git and versioning</li></ul></dd></div>
+    <div><dt>Leadership and ways of working</dt><dd><ul><li data-at="whc">Team leadership</li><li data-at="whc">Mentoring</li><li data-at="whc">Code review</li><li data-at="whc">Architecture decisions</li><li data-at="whc">Jira</li><li data-at="whc">Confluence</li><li data-at="irwise whc own">Git and versioning</li></ul></dd></div>
     <div><dt>AI and agents</dt><dd><ul><li data-at="whc">MCP servers</li><li data-at="whc">Human approval</li><li data-at="whc">Drafts and rollback</li><li data-at="whc">Guidance for coding assistants</li><li data-at="whc">AI-assisted teamwork</li></ul></dd></div>
     <div><dt>Frontend</dt><dd><ul><li data-at="gogeo whc own">React</li><li data-at="irwise">TypeScript</li><li data-at="gogeo">JavaScript</li><li data-at="">Vite</li><li data-at="irwise">Angular</li><li data-at="">Vue.js</li><li data-at="whc">Design systems</li><li data-at="">Accessibility</li><li data-at="whc">Bilingual interfaces</li><li data-at="irwise">Figma</li></ul></dd></div>
     <div><dt>Backend</dt><dd><ul><li data-at="gogeo irwise own">Node.js</li><li data-at="gogeo own">Express</li><li data-at="pulp whc">PHP</li><li data-at="whc">Laravel</li><li data-at="irwise">Python</li><li data-at="irwise">Django</li><li data-at="">Go</li><li data-at="gogeo">REST APIs</li><li data-at="irwise own">PostgreSQL</li><li data-at="">MySQL</li><li data-at="gogeo irwise">MongoDB</li></ul></dd></div>
     <div><dt>Cloud and delivery</dt><dd><ul><li data-at="irwise">AWS</li><li data-at="">GCP</li><li data-at="irwise">Docker</li><li data-at="">Kubernetes</li><li data-at="">Terraform</li><li data-at="">Ansible</li><li data-at="irwise">Jenkins</li><li data-at="irwise">GitHub Actions</li><li data-at="">GitLab</li><li data-at="">Grafana</li><li data-at="">Linux</li></ul></dd></div>
     <div><dt>Web and SEO</dt><dd><ul><li data-at="pulp">WordPress</li><li data-at="">PrestaShop</li><li data-at="pulp">Technical SEO</li><li data-at="">Search Console</li><li data-at="">Google Analytics</li><li data-at="">Tag Manager</li></ul></dd></div>
-    <div><dt>Languages</dt><dd><ul><li data-at="">Arabic (native)</li><li data-at="">French (fluent)</li><li data-at="">English (fluent)</li><li data-at="">German (beginner)</li></ul></dd></div>
   </dl>
 </section>
 
@@ -229,8 +228,8 @@
 
 <section id="chess" class="band chess">
   <div class="two">
-    <div>
-      <div id="chessboard" role="group" aria-label="Chess board"></div>
+    <div class="table">
+      <div id="chessboard" role="group" aria-label="Chess board"></div><canvas id="under" aria-hidden="true" hidden></canvas>
     </div>
     <div class="say">
       <h2>Your move</h2>
@@ -263,6 +262,34 @@
   <details id="cheat"><summary>Skip the Minotaur and walk the gallery instead</summary><div id="hung"></div></details>
 </section>
 
+<section id="pact" class="band pact">
+  <canvas aria-hidden="true"></canvas>
+  <div class="two">
+    <h2>Make a pact with me</h2>
+    <p class="lead">Faust signed his soul away. I only ask for a conversation. Fill in the blanks, sign, and press the wax.</p>
+  </div>
+  <div class="deal">
+      <div class="desk"><img id="faust" data-plate="faust" alt="Etching by Rembrandt: a scholar rises from his desk to look at a burning disc of letters at his window">
+      <div id="page">
+        <canvas id="pen" aria-hidden="true"></canvas>
+        <div id="words">
+          <h3>A Pact</h3>
+          <p>Be it known that <input id="who" aria-label="Your name" placeholder="your name" maxlength="60" autocomplete="name" spellcheck="false"><span id="of">, of <span><input id="house" aria-label="Your company, if you have one" placeholder="your company" maxlength="60" autocomplete="organization" spellcheck="false">,</span></span> doth summon Khawla Ben Kadida to parley, in the matter of <span><select id="why" aria-label="What it is about"><option>a place on my team</option><option>a project to build</option><option>a question of code</option><option>a game of chess</option><option>something I can’t yet name</option></select>.</span></p>
+          <p>No soul shall change hands. Neither side is bound to anything but good manners.</p>
+          <p id="back" hidden>Let the answer be carried to <span><input id="mail" type="email" aria-label="Your email address" placeholder="your email" maxlength="120" autocomplete="email" spellcheck="false">.</span></p>
+          <p>Given this <span id="given"></span>.</p>
+        </div>
+        <input id="trap" type="checkbox" tabindex="-1" aria-hidden="true" hidden>
+        <div id="sign"></div>
+        <p class="row" id="hands"><button id="for-me">Sign it for me</button><button id="blot" hidden>Blot it out</button></p>
+        <button id="stamp" aria-label="Press the wax seal"><span>Seal</span></button>
+      </div></div>
+      <p id="pact-said" aria-live="polite"></p>
+      <div class="last"><small id="private">Nothing leaves your browser until you send the email yourself.</small>
+      <p class="row" id="deeds" hidden><a class="btn" id="raven" href="mailto:parley@khawlabenkadida.dev">Send it by raven</a><button id="keep">Keep a picture</button><button id="words-copy">Copy the words</button><button id="burn">Burn it</button></p></div>
+  </div>
+</section>
+
 <footer id="contact" class="band">
   <img data-plate="stars" alt=""><canvas aria-hidden="true"></canvas>
   <div>
@@ -271,7 +298,7 @@
     <p class="mail"><a href="mailto:parley@khawlabenkadida.dev">parley@khawlabenkadida.dev</a></p>
     <p class="row"><button class="btn" id="copy">Copy the address</button><a href="https://www.linkedin.com/in/khawla-ben-kadida-113165178/">LinkedIn</a><a href="https://github.com/khawla-bk">GitHub</a><a href="resume.html">Read the résumé</a><a href="#top">Back to the gate</a></p>
     <p class="tunis">The small stars are the real ones, over Tunis right now.</p>
-    <details><summary>Pictures, music and other credits</summary><p>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons, the Internet Archive and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824, public domain, from the Library of Congress. Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</p></details>
+    <details><summary>Pictures, music and other credits</summary><p>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons, the Internet Archive and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824, public domain, from the Library of Congress. The pact shows <i>Faust</i>, etched by Rembrandt around 1652, from the National Gallery of Art (CC0), and is written on a blank leaf of the Towneley Lectionary, 16th century, from the New York Public Library, public domain. Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</p></details>
   </div>
 </footer>
 </main>
@@ -302,6 +329,7 @@
 <script src="puzzles.js"></script>
 <script src="chess.js"></script>
 <script src="maze.js"></script>
+<script src="pact.js"></script>
 <script src="sound.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Khawla Ben Kadida
 
-My personal site: a career told through burning Gustave Doré engravings, a notebook in mirror writing, a live star map, chess, and a labyrinth with something in it.
+My personal site: a career told through burning Gustave Doré engravings, a notebook in mirror writing, a live star map, chess, a labyrinth with something in it, and a pact to sign.
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no server, no tracking. Progress is kept in the visitor's own browser.
 
@@ -26,8 +26,9 @@ Then open http://localhost:8000.
 | `agents.js` | The agent exercise |
 | `notebook.js` | Mirror writing and the small Pulse demo |
 | `sky.js`, `stars.js`, `myths.js` | The star map and its stories |
-| `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent and problems |
+| `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent, and ten new problems a day |
 | `maze.js` | The labyrinth |
+| `pact.js` | The pact: a parchment to fill in, sign, seal in wax and send (through Web3Forms, or by the visitor's own email if that fails), or burn |
 | `ending.js` | The way out: the last plate of the Inferno with depth, under the real stars over Tunis |
 | `plates/` | Engravings, drawings and stone, stored as image data; `plates/phone/` holds lighter copies for small screens |
 
@@ -38,6 +39,8 @@ Then open http://localhost:8000.
 - Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista: public domain
 - Chess problems: Lichess puzzle database (CC0)
 - Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824: public domain, via the Library of Congress
+- *Faust*, etched by Rembrandt, about 1652: National Gallery of Art (CC0)
+- Parchment: a blank leaf of the Towneley Lectionary, 16th century: public domain, via the New York Public Library
 - Stone textures: Poly Haven (CC0)
 - Star catalogue: d3-celestial by Olaf Frohn (BSD 3-Clause)
 - three.js (MIT)
