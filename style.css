@@ -361,10 +361,12 @@ footer summary{font-size:17px}footer details p{font-size:16px;color:var(--soft);
 /* The last door */
 .relic{display:block;flex:none;width:56px;height:56px;border-radius:50%;background:url(relics.webp) 0 0/300% 100%;filter:grayscale(1) brightness(.62);border:1px solid var(--brass);transition:filter 1.2s,box-shadow 1.2s}
 .relic.chess{background-position:50% 0}.relic.stars{background-position:100% 0}
+#seals .relic{grid-area:1/1}#seals .gilt{border:0;margin:1px;width:54px;height:54px;-webkit-mask:conic-gradient(#000 calc(var(--part)*360deg),#0000 calc(var(--part)*360deg + 6deg));mask:conic-gradient(#000 calc(var(--part)*360deg),#0000 calc(var(--part)*360deg + 6deg))}#seals .gilt:not(.broken-open *){filter:sepia(.75) saturate(1.5) brightness(1.08)!important}#seals .broken-open .gilt{display:none}#seals button:not(.broken-open)[style*="--part: 0;"] .gilt{display:none}
 .broken-open .relic,#found .relic{filter:sepia(.75) saturate(1.5) brightness(1.08);box-shadow:0 0 0 3px #0a090c,0 0 0 4px var(--glow),0 0 26px #e9b76566}
+#hunt{color:var(--glow);font-style:italic}
 #seals{display:flex;gap:clamp(14px,3vw,30px);margin:18px 0 8px}
 #seals button{display:grid;justify-items:center;gap:8px;padding:4px;border:0;background:none;color:var(--soft);text-shadow:inherit}
-#seals button:hover,#seals button[aria-pressed=true],#seals .broken-open{color:var(--glow)}#seals button:hover .relic{filter:sepia(.6) brightness(.8)}#seals .broken-open:hover .relic{filter:sepia(.75) saturate(1.5) brightness(1.2)}
+#seals button:hover,#seals button[aria-pressed=true],#seals .broken-open{color:var(--glow)}#seals button[style*="--part: 0;"]:hover .relic{filter:sepia(.6) brightness(.8)}#seals .broken-open:hover .relic{filter:sepia(.75) saturate(1.5) brightness(1.2)}
 #seal-said{min-height:4.5em;margin:0}#seal-said.all{min-height:0;margin-bottom:10px}#last-door{margin-bottom:14px}#last-door[hidden]{display:none}
 #found{position:fixed;z-index:12;top:76px;left:50%;width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:16px;padding:12px 18px;background:#0a090c;border:1px solid var(--brass);box-shadow:0 14px 50px #000;transform:translate(-50%,-24px);opacity:0;visibility:hidden;transition:opacity .6s,transform .6s,visibility .6s}
 #found.in{opacity:1;visibility:visible;transform:translate(-50%,0)}#found p{margin:0;font:22px/1.25 var(--head)}#found .relic{width:48px;height:48px}#found .shut{border:0;background:none;color:var(--soft);padding:10px 6px}

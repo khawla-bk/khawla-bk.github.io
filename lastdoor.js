@@ -3,19 +3,26 @@
 const Seals = (() => {
 const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TALES = { 'Corona Borealis': 'the crown', Taurus: 'the bull', Lyra: 'the lyre' }, KINDS = ['maze', 'chess', 'stars'];
+const HINT = { 'Corona Borealis': 'the crown of the girl who gave the thread', Taurus: 'the bull whose son built the labyrinth', Lyra: 'the lyre that moved Hades' };
 const was = Keep.get('seals', {}), have = { maze: was?.maze === true, chess: was?.chess === true, stars: Array.isArray(was?.stars) ? was.stars.filter(n => TALES[n]) : [] };
 const done = k => (k === 'stars' ? have.stars.length === 3 : have[k]), count = () => KINDS.filter(done).length;
+// How far along a seal is: stories heard, or pictures found
+const part = k => k === 'stars' ? have.stars.length : k === 'maze' ? [].concat(Keep.get('maze', [])).length : 0, WHOLE = { maze: 8, chess: 1, stars: 3 };
 const said = $('#seal-said'), found = $('#found'), room = $('#last');
 let shown = null, hide = 0;
 
 const CLUE = {
-  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : 'The beast keeps this one. Find all eight pictures in the labyrinth, then follow the thread back out.',
+  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : `The beast keeps this one. Find all eight pictures in the labyrinth, then follow the thread back out.${part('maze') ? ` ${part('maze')} of 8 found.` : ''}`,
   chess: () => done('chess') ? 'The board’s seal is broken. Well played.' : 'The board keeps this one. Solve one problem, or beat the Turk.',
-  stars: () => done('stars') ? 'The sky’s seal is broken. You heard all three stories.' : `The sky keeps this one. Find the crown of the girl who gave the thread, the bull whose son built the labyrinth, and the lyre that moved Hades.${have.stars.length ? ` So far: ${have.stars.map(n => TALES[n]).join(' and ')}.` : ''}`
+  stars: () => {
+    if (done('stars')) return 'The sky’s seal is broken. You heard all three stories.';
+    const left = Object.keys(TALES).filter(n => !have.stars.includes(n)).map(n => HINT[n]), got = have.stars.map(n => TALES[n]).join(' and ');
+    return got ? `You found ${got}. Still to find: ${left.join(', and ')}.` : `The sky keeps this one. Find ${left.slice(0, -1).join(', ')}, and ${left.at(-1)}.`;
+  }
 };
 const PLACE = { maze: ['#maze', 'Go to the labyrinth'], chess: ['#chess', 'Go to the board'], stars: ['#after', 'Go to the sky'] };
 const paint = () => {
-  for (const b of document.querySelectorAll('#seals button')) { const k = b.dataset.k; b.classList.toggle('broken-open', done(k)); b.setAttribute('aria-pressed', shown === k); b.setAttribute('aria-label', `${b.textContent.trim()}, ${done(k) ? 'seal broken' : 'still sealed'}`); }
+  for (const b of document.querySelectorAll('#seals button')) { const k = b.dataset.k; b.classList.toggle('broken-open', done(k)); b.style.setProperty('--part', done(k) ? 1 : part(k) / WHOLE[k]); b.setAttribute('aria-pressed', shown === k); b.setAttribute('aria-label', `${b.textContent.trim()}, ${done(k) ? 'seal broken' : part(k) ? `${part(k)} of ${WHOLE[k]} found` : 'still sealed'}`); }
   const all = count() === 3; $('#last-door').hidden = !all; said.classList.toggle('all', all);
   if (shown) { said.textContent = CLUE[shown]() + ' '; if (!done(shown)) said.append(Object.assign(document.createElement('a'), { href: PLACE[shown][0], textContent: PLACE[shown][1] })); }
   else said.textContent = all ? 'All three seals are broken. The door is open.' : 'There is one more door, under three seals. Touch a seal for its clue.';
@@ -142,5 +149,6 @@ $('#last-pact').onclick = () => {
 let wait = 0; addEventListener('resize', () => { if (!open || !gl || room.classList.contains('plain') || room.clientWidth === W && matchMedia('(hover:none)').matches) return; clearTimeout(wait); wait = setTimeout(() => { if (!open || !gl) return; const to = step < 0 ? 0 : step; measure(); const at = fromText(text, N - fixed); aim(at, at); step = to; T = Math.max(T, FLIGHT); draw(); }, 150); });
 document.addEventListener('visibilitychange', () => { if (open && gl && !document.hidden) last = performance.now(); });
 $('#last-words').textContent = SAY.join(' '); paint();
-return { win, star, get open() { return open; } };
+const note = n => !have.stars.includes(n) ? '' : done('stars') ? 'One of the sky’s three. You have them all.' : `One of the sky’s three. ${have.stars.length === 1 ? 'Two' : 'One'} to go.`;
+return { win, star, note, look: paint, get open() { return open; } };
 })();

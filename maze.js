@@ -104,7 +104,7 @@ const hunt = dt => {
 const look = dt => {
   let near = null; frames.forEach((f, i) => { const dx = f.g.position.x - me.x, dy = f.g.position.z - me.y, d = Math.hypot(dx, dy), face = (-Math.sin(me.a) * dx - Math.cos(me.a) * dy) / (d || 1), here = cell(me.x) === f.cell[0] && cell(me.y) === f.cell[1] || d < 4.4 && (cell(me.x) === f.cell[0] || cell(me.y) === f.cell[1]); if (here && face > .7) near = i; if (f.mat) { const want = near === i ? .5 : found.has(i) ? .2 : .05; f.mat.emissiveIntensity += (want - f.mat.emissiveIntensity) * Math.min(1, dt * 2.5); } });
   if (out) return; const c = $('#card'); if (near === null) { c.className = ''; look.last = null; return; } if (look.last === near) return; look.last = near;
-  if (!found.has(near)) { found.add(near); Keep.set('maze', [...found]); tell(); }
+  if (!found.has(near)) { found.add(near); Keep.set('maze', [...found]); Seals.look(); tell(); }
   const [, t, b, src] = WORKS[near]; c.replaceChildren(...[['b', t], ['span', b], ['small', src]].map(([k, x]) => Object.assign(document.createElement(k), { textContent: x }))); c.className = 'show';
 };
 const frame = now => {

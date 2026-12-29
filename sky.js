@@ -96,13 +96,13 @@ if (typeof document !== 'undefined') {
     late.reverse().forEach(([n, p, r]) => put(n, p, r, '#e9b765', 17)); named.forEach(([n, p]) => put(n, p, 5, '#cfc4ae', 15, true));
     [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([n, a]) => { const r = S / 2 - 10; g.font = '600 17px "EB Garamond",serif'; g.textAlign = 'center'; g.fillStyle = '#c9a863'; g.fillText(n, S / 2 - r * Math.sin(a * R), S / 2 - r * Math.cos(a * R) + 5); });
     const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
-    const cons = hits.filter(x => +x[3] === 1 && x[4] > 30).sort((a, b) => b[4] - a[4]).slice(0, 3).map(x => x[0]);
+    const cons = hits.filter(x => +x[3] === 1 && x[4] > 30).sort((a, b) => b[4] - a[4]).slice(0, 3).map(x => called(x[0]));
     const lead = sun > -.8 ? 'The Sun is up in Tunis, so these stars are hidden behind the blue. ' : sun > -12 ? 'It is twilight in Tunis. ' : 'It is dark in Tunis. ';
     $('#up').textContent = lead + (cons.length ? `High up: ${list(cons)}. ` : '') + (seen.length ? `Also above the horizon: ${list(seen)}.` : '');
     $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(t) + ', Tunis';
   };
   const tell = (n, quiet) => {
-    const m = MYTHS[n]; if (!m) return; told = n; if (!quiet) Seals.star(n); $('#myth-t').textContent = `${called(n)}, ${m[0]}`; $('#myth-b').textContent = m[1]; $('#myth-n').textContent = m[2] || ''; cv.setAttribute('aria-label', `Live map of the stars above Tunis, with ${called(n)} marked in gold`);
+    const m = MYTHS[n]; if (!m) return; told = n; if (!quiet) Seals.star(n); $('#myth-t').textContent = `${called(n)}, ${m[0]}`; $('#myth-b').textContent = m[1]; $('#myth-n').textContent = m[2] || ''; $('#hunt').textContent = Seals.note(n); cv.setAttribute('aria-label', `Live map of the stars above Tunis, with ${called(n)} marked in gold`);
     if (calm) return draw(); const from = performance.now(), id = ++going; const step = at => { if (id !== going) return; trace = Math.max(0, Math.min(1, (at - from) / 900)); draw(); if (trace < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let going = 0;
