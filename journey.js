@@ -7,8 +7,9 @@ const SCENES = [
   ['gate', [.5, .5], [.42, .19, .5], 2], ['quixote', [.5, .3], [.13, .2, .5], 2], ['babel', [.5, .42], [.5, .1, .3], 2], ['stall', [.4, .3], [.24, .16, 1], 2],
   ['rail', [.5, .45], [.5, .3, .3], 2], ['charon', [.5, .52], [.55, .4, .3], .55], ['castle', [.6, .42], [.75, .38, .5], 2], ['ruins', [.5, .24], [.31, .14, 1], 2]
 ];
-const WALK = still.matches ? 1 : 2.6; // the walk under the gate is this many ordinary steps long
-const legs = last - 1 + WALK, toScroll = i => (i <= 1 ? i * WALK : i - 1 + WALK) / legs, toStop = x => { x *= legs; return x < WALK ? x / WALK : x - WALK + 1; };
+// The walk under the gate and the crossing with Charon are longer than an ordinary step
+const WALK = still.matches ? 1 : 2.6, RIVER = 5, SAIL = still.matches ? 1 : 3.4, long = stops.slice(1).map((_, i) => i === 0 ? WALK : i === RIVER ? SAIL : 1);
+const legs = long.reduce((a, b) => a + b), toScroll = i => long.slice(0, i).reduce((a, b) => a + b, 0) / legs, toStop = x => { x *= legs; let i = 0; while (i < last - 1 && x > long[i]) x -= long[i++]; return i + Math.min(1, x / long[i]); };
 document.querySelector('.ride').style.height = `${(legs + 1) * 115}vh`;
 
 const bar = $('#line');
@@ -18,19 +19,34 @@ const go = i => { const r = ride.offsetHeight - innerHeight; scrollTo({ top: rid
 // "Enter anyway" walks you in slowly. Any scroll, touch or key hands the pace back to the visitor.
 let guide = 0; const letGo = () => { cancelAnimationFrame(guide); guide = 0; };
 for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, letGo, { passive: true });
-$('#board').onclick = () => {
-  if (WALK === 1) return go(1);
-  letGo(); const from = scrollY, to = ride.offsetTop + (ride.offsetHeight - innerHeight) * toScroll(1); let began = 0;
-  const step = now => { began ||= now; const x = Math.min(1, (now - began) / 9000); scrollTo({ top: from + (to - from) * (.5 - Math.cos(Math.PI * x) / 2), behavior: 'instant' }); guide = x < 1 ? requestAnimationFrame(step) : 0; };
+const lead = (i, ms) => {
+  if (still.matches) return go(i);
+  letGo(); const from = scrollY, to = ride.offsetTop + (ride.offsetHeight - innerHeight) * toScroll(i); let began = 0;
+  const step = now => { began ||= now; const x = Math.min(1, (now - began) / ms); scrollTo({ top: from + (to - from) * (.5 - Math.cos(Math.PI * x) / 2), behavior: 'instant' }); guide = x < 1 ? requestAnimationFrame(step) : 0; };
   guide = requestAnimationFrame(step);
+};
+$('#board').onclick = () => lead(1, 9000);
+// Charon's fare. The coin turns over on its way to his hand, his eyes light up, and he starts to row.
+let paid = false, river = null; const oath = $('#oath'), veil = $('.veil');
+$('#fare').onclick = e => {
+  const b = e.currentTarget, first = !paid; paid = true; dirty = true; b.textContent = 'Cross the river';
+  if (!first || !river || still.matches) return lead(RIVER + 1, 17000);
+  const from = b.getBoundingClientRect(), box = cv.getBoundingClientRect(), [hx, hy] = river.hand(), size = Math.max(74, Math.min(120, innerWidth * .08)), x0 = from.left + from.width / 2, y0 = from.top, x1 = box.left + hx * box.width, y1 = box.top + hy * box.height;
+  const coin = Object.assign(document.createElement('div'), { className: 'coin' }); coin.setAttribute('aria-hidden', 'true'); coin.style.width = size + 'px';
+  coin.append(...river.coin.map(src => Object.assign(new Image(), { src, alt: '' }))); document.body.append(coin);
+  const N = 24, steps = Array.from({ length: N + 1 }, (_, i) => { const k = i / N, up = 4 * k * (1 - k) * Math.min(260, innerHeight * .3); return { transform: `translate(${x0 + (x1 - x0) * k - size / 2}px,${y0 + (y1 - y0) * k - up - size / 2}px) rotateZ(${k * 40}deg) rotateY(${k * 1440}deg) scale(${1 + 1.2 * k * (1 - k) * 2 - .72 * k * k})`, opacity: k > .97 ? 0 : 1 }; });
+  coin.animate(steps, { duration: 1900, easing: 'linear' }).onfinish = () => { coin.remove(); own = false; strike = [hx, hy]; flash = .55; lead(RIVER + 1, 17000); };
 };
 $('#match').textContent = touch ? 'Tap the engraving to strike a match.' : 'The lantern is yours. Click to strike a match.';
 
+let strike = [.5, .5], flash = 0, own = false; // own: the visitor holds the lantern, otherwise it drifts
 let goal = 0, t = 0, at = -1, dirty = true; // goal is where the scrollbar is, t is where the picture has got to
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const show = () => {
-  stops.forEach((s, i) => { const gap = Math.abs(t - i) * (WALK > 1 && t < 1 ? i ? 2.4 : 1.7 : 1), o = 1 - smooth(.16, .32, gap); s.style.opacity = o; s.style.visibility = o < .02 ? 'hidden' : 'visible'; s.style.transform = still.matches ? '' : `translateY(${(i - t) * 90}px)`; });
-  const n = WALK > 1 && t < 1 ? +(t > .75) : Math.round(t); if (n !== at) { at = n; [...bar.children].forEach((li, i) => { li.classList.toggle('past', i <= n); li.firstChild.toggleAttribute('aria-current', i === n); }); }
+  stops.forEach((s, i) => { const gap = Math.abs(t - i) * (WALK > 1 && t < 1 ? i ? 2.4 : 1.7 : SAIL > 1 && t > RIVER && t < RIVER + 1 ? i > RIVER ? 3 : 2.2 : 1), o = 1 - smooth(.16, .32, gap); s.style.opacity = o; s.style.visibility = o < .02 ? 'hidden' : 'visible'; s.style.transform = still.matches ? '' : `translateY(${(i - t) * 90}px)`; });
+  const out = SAIL > 1 ? clamp((t - RIVER) / .8) : 0, said = smooth(.24, .32, out) * (1 - smooth(.72, .8, out)); veil.style.setProperty('--left', 1 - .8 * smooth(.14, .3, out) * (1 - smooth(.9, 1, out)));
+  oath.style.opacity = said; oath.style.visibility = said < .02 ? 'hidden' : 'visible'; const words = paid ? 'Paid in the silver of Carthage. He hath no quarrel with thee.' : 'Thou hast not paid. He hath noticed.'; if (said < .02 && oath.textContent !== words) oath.textContent = words;
+  const n = WALK > 1 && t < 1 ? +(t > .75) : SAIL > 1 && t > RIVER && t < RIVER + 1 ? RIVER + (t > RIVER + .85) : Math.round(t); if (n !== at) { at = n; [...bar.children].forEach((li, i) => { li.classList.toggle('past', i <= n); li.firstChild.toggleAttribute('aria-current', i === n); }); }
 };
 let glide = false; // true while the shader is drawing, which then moves t itself
 const read = () => {
@@ -44,8 +60,8 @@ const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D A, B, noise, G; uniform vec4 lens; uniform vec3 light3; uniform vec2 res, sizeA, sizeB, lamp, strike; uniform vec4 viewA, viewB; uniform vec4 glowA, glowB;
-uniform float beat, bass, leftA, leftB, deep, inside, seed, burn, time, flash, hasA, hasB; out vec4 o;
+uniform sampler2D A, B, noise, G, sea; uniform vec4 lens; uniform vec3 light3; uniform vec2 res, sizeA, sizeB, lamp, strike; uniform vec4 viewA, viewB; uniform vec4 glowA, glowB;
+uniform float beat, bass, leftA, leftB, deep, wetA, wetB, inside, seed, burn, time, flash, hasA, hasB; out vec4 o;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 cloud(vec2 p){ return texture(noise, p * .25).rg; } // ready-made noise, four cells to a tile
 // view = focus.xy, zoom, waterline
@@ -91,16 +107,19 @@ vec3 walk(vec2 s){
   heat *= .45 + .9 * cloud(mid * vec2(.55, .4) + vec2(time * .05, time * .16)).r;
   return c + vec3(.95, .30, .07) * inside * smoothstep(1.2, 4.6, z) * heat * .42 * (1. + beat);
 }
+// The river is drawn beforehand by crossing.js
+vec3 wet(vec2 s){ vec3 c = texture(sea, vec2(s.x, 1. - s.y)).rgb; return c * c; }
+vec3 here(vec2 s){ return deep > 0. ? walk(s) * hasA : wetA > 0. ? wet(s) * hasA : scene(A, s, sizeA, viewA, glowA, hasA, leftA); }
 void main(){
   vec2 s = gl_FragCoord.xy / res; s.y = 1. - s.y; float asp = res.x / res.y; vec2 w = s * vec2(asp, 1.);
   vec3 c; 
-  if (burn <= 0.) c = deep > 0. ? walk(s) * hasA : scene(A, s, sizeA, viewA, glowA, hasA, leftA);
+  if (burn <= 0.) c = here(s);
   else {
     float n = cloud(w * 2.6 + seed * 1.37).r * .75 + cloud(w * 13. + seed).g * .16 + (1. - s.y) * .3;      // paper burns from the bottom up
     if (deep > 0. && inside > .5) n = cloud(w * 2.6 + seed * 1.37).r * .62 + cloud(w * 13. + seed).g * .16 + length((s - .5) * vec2(asp, 1.)) * .42; // the end of the tunnel opens outwards
     float d = n - mix(.12, 1.12, burn);
-    if (d < 0.) c = scene(B, s, sizeB, viewB, glowB, hasB, leftB) * smoothstep(0., -.05, d);
-    else { c = (deep > 0. ? walk(s) * hasA : scene(A, s, sizeA, viewA, glowA, hasA, leftA)) * smoothstep(.0, .13, d) + vec3(.9, .42, .14) * inside * deep * exp(-d * 9.) * .22; }
+    if (d < 0.) c = (wetB > 0. ? wet(s) * hasB : scene(B, s, sizeB, viewB, glowB, hasB, leftB)) * smoothstep(0., -.05, d);
+    else { c = here(s) * smoothstep(.0, .13, d) + vec3(.9, .42, .14) * inside * deep * exp(-d * 9.) * .22; }
     float f = .62 + .62 * cloud(w * 7. + vec2(time * .5, -time * .8)).g;
     c += vec3(.88, .50, .22) * f * f * smoothstep(.013, 0., abs(d - .004)) + vec3(.30, .07, .03) * f * smoothstep(.05, 0., abs(d - .014));
   }
@@ -133,14 +152,14 @@ const make = () => {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const n = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 512, 512, 0, gl.RG, gl.FLOAT, clouds(512));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.uniform1i(gl.getUniformLocation(p, 'noise'), 2); gl.uniform1i(gl.getUniformLocation(p, 'G'), 3);
-  const none = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, none); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  return new Proxy({}, { get: (o, n) => n === 'use' ? () => { gl.useProgram(p); gl.bindVertexArray(flat); } : o[n] ??= gl.getUniformLocation(p, n) });
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.uniform1i(gl.getUniformLocation(p, 'noise'), 2); gl.uniform1i(gl.getUniformLocation(p, 'G'), 3); gl.uniform1i(gl.getUniformLocation(p, 'sea'), 4);
+  const none = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, none); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, none);
+  return new Proxy({}, { get: (o, n) => n === 'flat' ? flat : n === 'use' ? () => { gl.useProgram(p); gl.bindVertexArray(flat); } : o[n] ??= gl.getUniformLocation(p, n) });
 };
 
 let ready = null; try { ready = gl && make(); } catch (e) { console.warn(e); } // a graphics card that refuses the shader gets the plain engravings
 if (ready) {
-  let u = ready, tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, slow = 0, then = 0, beat = 0, bass = 0;
+  let u = ready, tex = {}, q = 1, ease = 1, on = true, raf = 0, gate = null, trying = false, sailing = false, slow = 0, then = 0, beat = 0, bass = 0;
   const born = {};
   let queue = Promise.resolve();
   const load = i => {
@@ -151,7 +170,15 @@ if (ready) {
         if (mine !== tex) return; gate = Descent(gl, ls); tex[n] = [null, 1700, 1366]; born[n] = performance.now(); dirty = true; u.use();
       }).catch(() => { if (mine === tex) { delete tex[n]; u.use(); load(0); } });
       return;
-    } tex[n] = null; const mine = tex;
+    }
+    if (i === RIVER && !sailing) { // so does the river
+      sailing = true; tex[n] = null; const mine = tex;
+      queue = queue.then(() => Plates.get('river-deep')).then(ls => Promise.all(ls.map(async l => { const img = new Image(); img.src = l.src; await img.decode(); return { ...l, img }; }))).then(ls => {
+        if (mine !== tex) return; river = Crossing(gl, ls, u.flat); tex[n] = [null, 1500, 1920]; born[n] = performance.now(); dirty = true; u.use();
+      }).catch(e => { console.warn(e); if (mine === tex) { river = null; delete tex[n]; u.use(); load(RIVER); } });
+      return;
+    }
+    tex[n] = null; const mine = tex;
     queue = queue.then(() => Plates.get(n)).then(img => self.createImageBitmap ? createImageBitmap(img).catch(() => img) : img).then(img => new Promise(ok => requestAnimationFrame(() => {
       if (mine !== tex) return ok(); // the graphics context was replaced while this was loading
       const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
@@ -159,10 +186,13 @@ if (ready) {
       tex[n] = [x, img.width, img.height]; born[n] = performance.now(); dirty = true; img.close?.(); ok();
     }))).catch(() => {});
   };
-  let lamp = [.68, .42], aim = [.68, .42], own = false, strike = [.5, .5], flash = 0;
+  let lamp = [.68, .42], aim = [.68, .42];
   const stage = $('.stage');
-  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; own = true; aim = [e.clientX / innerWidth, e.clientY / innerHeight]; dirty = true; }, { passive: true });
-  stage.addEventListener('click', e => { if (e.target.closest('button,a')) return; strike = [e.clientX / innerWidth, e.clientY / innerHeight]; if (touch) { own = true; aim = [...strike]; } flash = 1; dirty = true; });
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; own = true; aim = [e.clientX / innerWidth, e.clientY / innerHeight]; dirty = true; stir(e.clientX, e.clientY); }, { passive: true });
+  // A hand trailed in the river leaves rings
+  let wake0 = [0, 0]; const stir = (x, y, w = .55) => { if (!river || t < RIVER - .3 || t > RIVER + 1 || Math.hypot(x - wake0[0], y - wake0[1]) < 46) return; wake0 = [x, y]; river.drop(x / innerWidth, y / innerHeight, w); };
+  stage.addEventListener('touchmove', e => stir(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  stage.addEventListener('click', e => { if (e.target.closest('button,a')) return; strike = [e.clientX / innerWidth, e.clientY / innerHeight]; if (touch) { own = true; aim = [...strike]; } flash = 1; dirty = true; if (river && t > RIVER - .3) river.drop(...strike, 1.3); });
   // Enough pixels to look sharp, few enough to stay smooth
   const fit = () => Math.min(Math.min(1.5, devicePixelRatio || 1), Math.sqrt(2.1e6 / (stage.clientWidth * stage.clientHeight || 1))) * ease;
   const size = () => { q = fit(); const w = Math.round(stage.clientWidth * q), h = Math.round(stage.clientHeight * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } dirty = true; };
@@ -185,9 +215,13 @@ if (ready) {
       const i = Math.min(last - 1, Math.floor(t)), f = t - i; load(i); load(i + 1); SCENES.forEach((_, k) => load(k));
       gl.viewport(0, 0, cv.width, cv.height); const deep = !i && gate && tex.gate;
       if (deep) { const g = gate.draw(still.matches ? 0 : clamp((t - .03) / .84), lamp, cv.width, cv.height); u.use(); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.uniform4f(u.lens, ...g.lens); gl.uniform3f(u.light3, ...g.light); gl.uniform1f(u.inside, g.inside); } else gl.uniform1f(u.inside, 0);
+      if (!still.matches) { beat += (Pulse.high() - beat) * .35; bass += (Pulse.low() - bass) * .25; }
+      const wetA = i === RIVER && river && tex.charon, wetB = i === RIVER - 1 && f > .1 && river && tex.charon;
+      if (wetA || wetB) { const pic = river.draw(wetA && !still.matches ? clamp((f - .03) / .8) : 0, { w: cv.width, h: cv.height, lamp, strike, flash, beat, bass, paid, time: now / 1000 % 1000, still: still.matches }); u.use(); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, pic); }
+      gl.uniform1f(u.wetA, wetA ? 1 : 0); gl.uniform1f(u.wetB, wetB ? 1 : 0);
       gl.uniform1f(u.deep, deep ? 1 : 0); bind(0, i, now); bind(1, i + 1, now);
       gl.uniform2f(u.res, cv.width, cv.height); gl.uniform2f(u.lamp, ...lamp); gl.uniform2f(u.strike, ...strike);
-      if (!still.matches) { beat += (Pulse.high() - beat) * .35; bass += (Pulse.low() - bass) * .25; } gl.uniform1f(u.beat, beat); gl.uniform1f(u.bass, bass); gl.uniform1f(u.seed, i); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, still.matches ? 0 : now / 1000 % 1000); gl.uniform1f(u.burn, deep && !still.matches ? smooth(.70, .97, f) : smooth(.17, .83, f)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(u.beat, beat); gl.uniform1f(u.bass, bass); gl.uniform1f(u.seed, i); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, still.matches ? 0 : now / 1000 % 1000); gl.uniform1f(u.burn, still.matches ? smooth(.17, .83, f) : deep ? smooth(.70, .97, f) : i === RIVER ? smooth(.80, .97, f) : smooth(.17, .83, f)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     raf = requestAnimationFrame(frame);
   };
@@ -195,7 +229,7 @@ if (ready) {
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', wake);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; });
-  cv.addEventListener('webglcontextrestored', () => { u = make(); tex = {}; gate = null; trying = false; on = true; wake(); });
+  cv.addEventListener('webglcontextrestored', () => { u = make(); tex = {}; gate = river = null; trying = sailing = false; on = true; wake(); });
 } else {
   // No WebGL: the engravings still change, they just don't burn.
   const img = Object.assign(new Image(), { id: 'plain', alt: '' }); cv.replaceWith(img); let shown = -1;

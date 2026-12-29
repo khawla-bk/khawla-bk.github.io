@@ -18,6 +18,7 @@ Then open http://localhost:8000.
 |---|---|
 | `journey.js` | The opening journey: a WebGL2 shader that lights and burns the engravings |
 | `descent.js` | The walk through the gate: an engraving cut into layers with real depth |
+| `crossing.js` | The river crossing with Charon: moving engraved water, rings, reflections and a castle that comes closer |
 | `halo.js` | Halo: an old page rebuilt part by part, and the turning rings beside it |
 | `storm.js` | WHC Status: a lighthouse whose weather follows the toy console |
 | `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
@@ -40,6 +41,7 @@ Then open http://localhost:8000.
 - Chess problems: Lichess puzzle database (CC0)
 - Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824: public domain, via the Library of Congress
 - *Faust*, etched by Rembrandt, about 1652: National Gallery of Art (CC0)
+- Charon's coin: silver tetradrachm, Sicily, 4th century BC, Cleveland Museum of Art 1917.980: CC0, via Wikimedia Commons
 - Parchment: a blank leaf of the Towneley Lectionary, 16th century: public domain, via the New York Public Library
 - Stone textures: Poly Haven (CC0)
 - Star catalogue: d3-celestial by Olaf Frohn (BSD 3-Clause)
