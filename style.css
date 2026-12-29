@@ -194,6 +194,19 @@ img[data-plate].in{opacity:1}
 .strip b{position:absolute;top:2px;bottom:2px;width:2px;background:var(--c)}
 
 /* Skills */
+.slab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:clamp(28px,3.4vw,48px)}
+#corpse{position:relative;height:clamp(420px,62vh,640px);overflow:hidden;background:#0a090c}
+#corpse canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}#corpse canvas:active{cursor:grabbing}
+#corpse canvas:focus-visible{outline-offset:-3px}
+#tags span{position:absolute;left:0;top:0;font:italic 20px/1 var(--head);color:var(--glow);text-shadow:0 0 5px #000,0 0 12px #000,0 1px 2px #000;white-space:nowrap;pointer-events:none;opacity:0}
+#turn{position:absolute;right:14px;bottom:10px;margin:0;font-size:17px;pointer-events:none;text-shadow:0 0 4px #000,0 0 10px #000,0 0 16px #000;transition:opacity .6s}
+#cuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}#cuts button{padding:10px 4px}#cuts button+button{border-left:0}#cuts button[aria-pressed=true]{color:var(--glow)}
+#cut-say{display:flex;flex-direction:column}#cut-say h3{font-size:clamp(30px,2.9vw,42px);margin-bottom:12px}
+#cut-c{margin:4px 0 12px;padding:14px 16px;background:#100e12;border:1px solid var(--line);font:15px/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c9bfab}#cut-c b{font-weight:600;color:var(--glow)}#cut-c i{font-style:normal;color:var(--soft)}
+#facts{margin:6px 0 0}#facts div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#facts dt{font:inherit;color:var(--soft)}#facts dd{margin:0;color:var(--glow)}
+#dials label{display:flex;justify-content:space-between;font-size:18px}#dials output{color:var(--glow)}
+#cut-say .row{margin:auto 0 0;padding-top:8px}
+.anatomy.plain{display:none}
 .skills{position:relative;isolation:isolate}
 .skills>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;visibility:hidden}
 .carved>canvas{visibility:visible}
@@ -343,6 +356,7 @@ body{font-size:19px}
 #asks{grid-template-columns:1fr}
 #loop{grid-template-columns:1fr;gap:0}#loop li{border-top:0;border-left:1px solid var(--line);padding:4px 0 10px 20px}#loop li::before{left:-6px;top:12px}
 .notebook .folio{order:-1}
+.slab{grid-template-columns:minmax(0,1fr);gap:22px}#corpse{height:min(96vw,58svh);margin:0 -20px}#cut-say{min-height:560px}#dials{order:-1}#dials:not(:empty){margin-bottom:14px}#cut-c{padding:12px;font-size:14px}#tags span{font-size:17px}
 #pulse li{grid-template-columns:70px minmax(0,1fr) auto}#pulse .strip{grid-column:1/3;grid-row:2}#pulse button{grid-row:1/3;grid-column:3}
 .flight{width:90%;right:-26%;top:-40px;opacity:.5!important}
 #trace li{grid-template-columns:minmax(0,1fr);gap:0}

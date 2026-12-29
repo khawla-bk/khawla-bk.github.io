@@ -22,7 +22,7 @@ void main(){
 
   const sheets = [];
   // f(i / nx, j / ny) gives [x, y, z, u, v, brightness]
-  const sheet = (tex, nx, ny, f) => {
+  const sheet = (tex, nx, ny, f, name) => {
     const v = new Float32Array((nx + 1) * (ny + 1) * 6), e = new Uint32Array(nx * ny * 6); let k = 0;
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.set(f(i / nx, j / ny, i, j), (j * (nx + 1) + i) * 6);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; e.set([a, a + 1, b, a + 1, b + 1, b], k); k += 6; }
@@ -30,7 +30,7 @@ void main(){
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, e, gl.STATIC_DRAW); gl.bindVertexArray(null);
-    sheets.push([vao, e.length, tex]);
+    sheets.push([vao, e.length, tex, name, nx, ny]);
   };
   const paint = img => {
     const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -42,11 +42,11 @@ void main(){
   const by = {};
   for (const l of layers) {
     const tex = by[l.name] = { ...l, tex: paint(l.img) }, [x0, y0, x1, y1] = l.box, un = (a, b) => [x0 + a * (x1 - x0), y0 + b * (y1 - y0)];
-    if (l.poly) { const c = l.poly, d = tex.d = (x, y) => c[0] + c[1] * x + c[2] * y + c[3] * x * x + c[4] * x * y; sheet(tex.tex, 40, 24, (a, b) => { const p = un(a, b); return [...place(...p, away(d(...p))), a, b, 1]; }); }
+    if (l.poly) { const c = l.poly, d = tex.d = (x, y) => c[0] + c[1] * x + c[2] * y + c[3] * x * x + c[4] * x * y; sheet(tex.tex, 40, 24, (a, b) => { const p = un(a, b); return [...place(...p, away(d(...p))), a, b, 1]; }, l.name); }
     else if (l.grid) {
       const raw = Uint8Array.from(atob(l.grid), c => c.charCodeAt(0)), g = new Uint16Array(raw.buffer), [nx, ny] = l.n;
-      sheet(tex.tex, nx - 1, ny - 1, (a, b, i, j) => [...place(...un(a, b), away(g[j * nx + i] / 65535)), a, b, 1]);
-    } else sheet(tex.tex, 8, 1, (a, b) => [...place(...un(a, b), away(l.flat) - (l.name === 'poets' ? .035 * Math.sin(Math.PI * a) : 0)), a, b, 1]);
+      sheet(tex.tex, nx - 1, ny - 1, (a, b, i, j) => [...place(...un(a, b), away(g[j * nx + i] / 65535)), a, b, 1], l.name);
+    } else sheet(tex.tex, 8, 1, (a, b) => [...place(...un(a, b), away(l.flat) - (l.name === 'poets' ? .035 * Math.sin(Math.PI * a) : 0)), a, b, 1], l.name);
   }
   // The tunnel: the outline of the arch, pushed into the hill and roughened
   const cliff = by.cliff, half = [[540, 738], [580, 752], [620, 787], [660, 848], [685, 900], [697, 960], [697, 1046]];
@@ -61,10 +61,10 @@ void main(){
     const [x, y] = rim[i], p = place(x / 1700, y / 1366, away(cliff.d(x / 1700, y / 1366))), s = b * b * .35 + b * .65, floor = y > 1000;
     const k = 1 - .1 * Math.min(1, b * 3) + (floor ? 0 : .1 * rough(i % nr, j * .37) * Math.min(1, b * 12));
     return [mid[0] + (p[0] - mid[0]) * k - s * 1.45, mid[1] + (p[1] - mid[1]) * k + s * .15, p[2] + s * 5.2, sway(.48, .98, a * 2), sway(.27, .6, s * 8), (.4 + .7 * Math.min(1, b * 9)) * Math.min(1, (1 - b) * 3)];
-  });
+  }, 'tunnel');
   // Ground behind the crest of the slope, down to the threshold
   const slope = by.slope, sole = z => z < 3.05 ? .69 + (z - 2.3) * .06 : .735 + (z - 3.05) * .235;
-  sheet(slope.tex, 24, 24, (a, b) => { const z = 1.9 + b * 2.3, x = -1.7 + a * 2; return [x, sole(z), z, .52 + a * .75, .62 + b * .7, .8]; });
+  sheet(slope.tex, 24, 24, (a, b) => { const z = 1.9 + b * 2.3, x = -1.7 + a * 2; return [x, sole(z), z, .52 + a * .75, .62 + b * .7, .8]; }, 'ground');
 
   // Where the eye goes: down the slope, past the poets, under the arch
   const PATH = [[0, 0, 0], [.02, .05, .8], [.0, .2, 1.7], [-.14, .36, 2.5], [-.47, .5, 3.2], axis(.04), axis(.24), axis(.44), axis(.64), axis(.84), axis(1.04)];
@@ -100,5 +100,5 @@ void main(){
     gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return { tex, lens: [tx, ty, shift, FAR], light: [lx, ly, reach], inside: Math.max(0, Math.min(1, (walk - .5) / .18)) };
   };
-  return { draw };
+  return { draw, sheets }; // anatomy.js takes the sheets apart
 };

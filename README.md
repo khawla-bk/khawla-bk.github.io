@@ -22,6 +22,7 @@ Then open http://localhost:8000.
 | `halo.js` | Halo: an old page rebuilt part by part, and the turning rings beside it |
 | `storm.js` | WHC Status: a lighthouse whose weather follows the toy console |
 | `lab.js` | The laboratory: a WebGL2 shader that lights an 1842 engraving |
+| `anatomy.js` | The gate taken apart: its layers, depth, light and fire, with the real code beside it |
 | `skills.js` | Skills carved in stone, with gold for each chapter |
 | `pulse.js` | The strength of every note in the music, so the lights can follow it |
 | `agents.js` | The agent exercise |
