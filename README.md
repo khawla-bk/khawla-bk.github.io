@@ -32,7 +32,11 @@ The `?v=` after each script and stylesheet makes browsers fetch old and new file
 | `notebook.js` | Mirror writing and the small Pulse demo |
 | `sky.js`, `stars.js`, `myths.js` | The star map and its stories |
 | `rules.js`, `chess.js`, `puzzles.js` | Chess rules, opponent, and ten new problems a day |
-| `maze.js` | The labyrinth |
+| `maze.js` | The labyrinth: nine pictures, three candles, three embers, a Minotaur, a brass lock that opens to one word, and a secret room |
+| `maze-stone.js` | Its walls: photographed stone given real depth, arches, tablets, bones, moonlight |
+| `maze-codes.js` | Its nine codes, no two alike, with the variants that rotate every day |
+| `maze-names.js` | The thirteen names that open the lock, one a day, with their five clues |
+| `daily.js` | What changes at midnight: codes, name, key and constellations, the same for everybody |
 | `pact.js` | The pact: a parchment to fill in, sign, seal in wax and send (through Web3Forms, or by the visitor's own email if that fails), or burn |
 | `lastdoor.js` | The three seals, and the hidden last door they guard: an engraving that comes apart into stars, which write a message and then the visitor's name |
 | `ending.js` | The way out: the last plate of the Inferno with depth, under the real stars over Tunis |
@@ -43,10 +47,13 @@ The `?v=` after each script and stylesheet makes browsers fetch old and new file
 - Engravings by Gustave Doré and drawings by Leonardo da Vinci: public domain, via Wikimedia Commons, the Internet Archive and the Yale Center for British Art
 - The Laboratory, engraved by J. G. Murray after W. Hunt, 1842: Wellcome Collection (CC BY 4.0), cropped and animated
 - Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista: public domain
+- Gymnopédie No. 1 by Erik Satie, played by Robin Alciatore: public domain, via Wikimedia Commons
 - Chess problems: Lichess puzzle database (CC0)
 - Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824: public domain, via the Library of Congress
 - *Faust*, etched by Rembrandt, about 1652: National Gallery of Art (CC0)
 - Charon's coin: silver tetradrachm, Sicily, 4th century BC, Cleveland Museum of Art 1917.980: CC0, via Wikimedia Commons
+- Walls of bone: Catacombes de Paris, photograph by Jorge Láscar, CC BY 2.0, via Wikimedia Commons, straightened and toned
+- Moly, the herb in the labyrinth: *Allium magicum*, drawn by Sydenham Edwards, Curtis's Botanical Magazine 29, 1809: public domain, via Wikimedia Commons
 - Parchment: a blank leaf of the Towneley Lectionary, 16th century: public domain, via the New York Public Library
 - Stone textures: Poly Haven (CC0)
 - Star catalogue: d3-celestial by Olaf Frohn (BSD 3-Clause)

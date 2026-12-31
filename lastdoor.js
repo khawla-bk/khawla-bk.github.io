@@ -2,22 +2,34 @@
 // Behind it, Doré's last plate of the Paradiso comes apart into stars, and the stars write a message, then the visitor's name.
 const Seals = (() => {
 const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TALES = { 'Corona Borealis': 'the crown', Taurus: 'the bull', Lyra: 'the lyre' }, KINDS = ['maze', 'chess', 'stars'];
-const HINT = { 'Corona Borealis': 'the crown of the girl who gave the thread', Taurus: 'the bull whose son built the labyrinth', Lyra: 'the lyre that moved Hades' };
-const was = Keep.get('seals', {}), have = { maze: was?.maze === true, chess: was?.chess === true, stars: Array.isArray(was?.stars) ? was.stars.filter(n => TALES[n]) : [] };
-const done = k => (k === 'stars' ? have.stars.length === 3 : have[k]), count = () => KINDS.filter(done).length;
+const KINDS = ['maze', 'chess', 'stars'];
+// Three constellations to find each day, and every three belong together: [name, what it is, the clue]
+const NIGHTS = [
+  [['Corona Borealis', 'the crown', 'the crown of the girl who gave the thread'], ['Taurus', 'the bull', 'the bull whose son built the labyrinth'], ['Lyra', 'the lyre', 'the lyre that moved Hades']],
+  [['Leo', 'the lion', 'the lion that no blade could cut'], ['Hydra', 'the water snake', 'the snake that grew two heads for every one it lost'], ['Draco', 'the dragon', 'the dragon that guarded golden apples']],
+  [['Cassiopeia', 'the queen', 'the queen who boasted'], ['Cetus', 'the sea monster', 'the monster that was sent to punish her'], ['Perseus', 'the hero', 'the hero who fought by looking in a mirror']],
+  [['Corvus', 'the raven', 'the bird that was scorched for bringing bad news'], ['Pegasus', 'the winged horse', 'the horse born from Medusa’s blood'], ['Aquila', 'the eagle', 'the bird that carried the thunder']],
+  [['Orion', 'the hunter', 'the giant who promised to kill every animal'], ['Scorpius', 'the scorpion', 'the small creature that stopped him'], ['Canis Maior', 'the dog', 'the dog with the brightest star at its throat']],
+  [['Aries', 'the ram', 'the ram with the golden fleece'], ['Gemini', 'the twins', 'the brothers who share one immortality'], ['Delphinus', 'the dolphin', 'the one who carried a poet to shore']],
+  [['Cygnus', 'the swan', 'the god who dressed as a bird'], ['Capricornus', 'the sea goat', 'the one who changed shape too early'], ['Pisces', 'the fishes', 'the two who tied themselves together']],
+  [['Ophiuchus', 'the serpent bearer', 'the doctor who raised the dead'], ['Eridanus', 'the river', 'the river where the Sun’s driver fell'], ['Virgo', 'the maiden', 'the girl who brings back the spring']],
+  [['Ursa Maior', 'the great bear', 'the mother who never gets to rest'], ['Cepheus', 'the king', 'the father who listened to the oracle'], ['Libra', 'the scales', 'the scales of the last goddess to leave us']]
+];
+const today = Daily.of(), TALES = {}, HINT = {}; for (const [n, what, clue] of Daily.pick(NIGHTS, today)) { TALES[n] = what; HINT[n] = clue; }
+// A broken seal stays broken; the three stories start again every day
+const was = Keep.get('seals', {}), old = Array.isArray(was?.stars) ? was.stars : [], have = { maze: was?.maze === true, chess: was?.chess === true, sky: was?.sky === true || !was?.day && old.length === 3, day: today, stars: was?.day === today ? old.filter(n => TALES[n]) : [] };
+const done = k => k === 'stars' ? have.sky : have[k], count = () => KINDS.filter(done).length, among = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`, left = () => Object.keys(TALES).filter(n => !have.stars.includes(n)).map(n => HINT[n]);
 // How far along a seal is: stories heard, or pictures found
-const part = k => k === 'stars' ? have.stars.length : k === 'maze' ? [].concat(Keep.get('maze', [])).length : 0, WHOLE = { maze: 8, chess: 1, stars: 3 };
+const part = k => k === 'stars' ? have.stars.length : k === 'maze' ? [].concat(Keep.get('maze', [])).length : 0, WHOLE = { maze: 9, chess: 1, stars: 3 };
 const said = $('#seal-said'), found = $('#found'), room = $('#last');
 let shown = null, hide = 0;
 
 const CLUE = {
-  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : `The beast keeps this one. Find all eight pictures in the labyrinth, then follow the thread back out.${part('maze') ? ` ${part('maze')} of 8 found.` : ''}`,
+  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : `The beast keeps this one. Break all nine codes in the labyrinth, and spell your way out.${part('maze') ? ` ${part('maze')} of 9 codes broken.` : ''}`,
   chess: () => done('chess') ? 'The board’s seal is broken. Well played.' : 'The board keeps this one. Solve one problem, or beat the Turk.',
   stars: () => {
-    if (done('stars')) return 'The sky’s seal is broken. You heard all three stories.';
-    const left = Object.keys(TALES).filter(n => !have.stars.includes(n)).map(n => HINT[n]), got = have.stars.map(n => TALES[n]).join(' and ');
-    return got ? `You found ${got}. Still to find: ${left.join(', and ')}.` : `The sky keeps this one. Find ${left.slice(0, -1).join(', ')}, and ${left.at(-1)}.`;
+    const more = left(), got = have.stars.map(n => TALES[n]); if (done('stars')) return `The sky’s seal is broken. ${more.length ? `It hides three other stories every day. Today: ${among(more)}.` : 'You found all of today’s stories too. There are three more tomorrow.'}`;
+    return got.length ? `You found ${among(got)}. Still to find: ${among(more)}.` : `The sky keeps this one. Today it hides three: ${among(more)}.`;
   }
 };
 const PLACE = { maze: ['#maze', 'Go to the labyrinth'], chess: ['#chess', 'Go to the board'], stars: ['#after', 'Go to the sky'] };
@@ -40,8 +52,8 @@ const save = () => { Keep.set('seals', have); paint(); };
 const LEFT = ['', 'The first of three seals is broken.', 'The second seal is broken. One remains.', 'The last seal is broken.'];
 const win = (k, quiet) => { if (done(k)) return; have[k] = true; save(); if (!quiet) tell(k, LEFT[count()], count() === 3); };
 const star = n => {
-  if (!TALES[n] || have.stars.includes(n)) return; have.stars.push(n); save();
-  if (done('stars')) tell('stars', LEFT[count()], count() === 3); else tell('stars', `You found ${TALES[n]}. ${have.stars.length === 1 ? 'Two more stories' : 'One more story'} will break the sky’s seal.`);
+  if (!TALES[n] || have.stars.includes(n)) return; const first = !have.sky; have.stars.push(n); if (have.stars.length === 3) have.sky = true; save();
+  if (have.stars.length === 3) first ? tell('stars', LEFT[count()], count() === 3) : tell('stars', 'All three of today’s stories. The sky hides three more tomorrow.'); else tell('stars', `You found ${TALES[n]}. ${have.stars.length === 1 ? 'Two more' : 'One more'}${first ? ' will break the sky’s seal' : ' today'}.`);
 };
 
 // Behind the door
@@ -149,6 +161,6 @@ $('#last-pact').onclick = () => {
 let wait = 0; addEventListener('resize', () => { if (!open || !gl || room.classList.contains('plain') || room.clientWidth === W && matchMedia('(hover:none)').matches) return; clearTimeout(wait); wait = setTimeout(() => { if (!open || !gl) return; const to = step < 0 ? 0 : step; measure(); const at = fromText(text, N - fixed); aim(at, at); step = to; T = Math.max(T, FLIGHT); draw(); }, 150); });
 document.addEventListener('visibilitychange', () => { if (open && gl && !document.hidden) last = performance.now(); });
 $('#last-words').textContent = SAY.join(' '); paint();
-const note = n => !have.stars.includes(n) ? '' : done('stars') ? 'One of the sky’s three. You have them all.' : `One of the sky’s three. ${have.stars.length === 1 ? 'Two' : 'One'} to go.`;
+const note = n => have.stars.length === 3 ? 'You found all three of today’s stories. The sky hides three more tomorrow.' : `${have.stars.includes(n) ? 'That is one of them. Still hiding' : 'Today the sky hides'}: ${among(left())}.`;
 return { win, star, note, look: paint, get open() { return open; } };
 })();

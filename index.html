@@ -20,8 +20,8 @@
 <link rel="canonical" href="https://khawlabenkadida.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Khawla Ben Kadida", "url": "https://khawlabenkadida.dev/", "jobTitle": "Software Development Lead", "worksFor": {"@type": "Organization", "name": "Web Hosting Canada", "url": "https://whc.ca"}, "email": "parley@khawlabenkadida.dev", "knowsLanguage": ["en", "fr", "ar"], "knowsAbout": ["Team leadership", "React", "Node.js", "PHP", "Laravel", "AI agents", "Model Context Protocol"], "sameAs": ["https://www.linkedin.com/in/khawla-ben-kadida-113165178/", "https://github.com/khawla-bk"]}}</script>
-<link rel="stylesheet" href="fonts/fonts.css?v=1229i">
-<link rel="stylesheet" href="style.css?v=1229i">
+<link rel="stylesheet" href="fonts/fonts.css?v=1231e">
+<link rel="stylesheet" href="style.css?v=1231e">
 </head>
 <body>
 <a class="skip" href="#projects">Skip the journey</a>
@@ -271,16 +271,22 @@
 <section id="maze" class="band maze">
   <div class="two">
     <h2>The labyrinth</h2>
-    <p class="lead">Eight pictures hang in the dark, and each one is something I love. Find them, then follow the red thread back out. You’re not alone in there.</p>
+    <p class="lead">Nine pictures, as Hell has nine circles. Break the code that guards each one, spell your way out, and don’t let him catch you.</p>
   </div>
   <div id="pit">
     <canvas id="maze3d" tabindex="0" aria-label="First-person labyrinth"></canvas>
     <canvas id="chart" width="176" height="176" aria-hidden="true"></canvas>
-    <p id="count"></p>
+    <i id="dread" aria-hidden="true"></i><i id="mend" aria-hidden="true"></i>
+    <p id="count"></p><p id="candles" role="img"><i></i><i></i><i></i></p><p id="runes" aria-label="Letters found"></p><canvas id="held" width="60" height="120" role="img" aria-label="An iron key" hidden></canvas><p id="whisper" aria-live="polite"></p>
     <div id="card" aria-live="polite"></div>
     <p id="dead" aria-live="assertive"></p>
-    <div id="door"><button class="btn" id="descend">Take the torch and go in</button><p id="keys"></p></div>
+    <div id="door"><div id="rules"><h3>Before you go in</h3><ol><li><b>Nine pictures hang in the dark.</b> Each one is something I love, and each is locked with a code. Expect to think. Hints are free, but they are counted.</li><li><b>Each code gives you a letter.</b> Bring all nine back to the door. They make a name, and five tablets on the walls tell you whose. The codes and the name change at midnight.</li><li><b>Three candles are your three lives.</b> When the last one goes out, you start again. A pale herb called moly relights one.</li><li><b>Three embers know the way.</b> Call one when you’re lost, and it leads you to the nearest picture.</li><li><b>You’re not alone in there.</b> If he comes close, raise your torch. He never attacks while you’re reading or breaking a code.</li><li><b>The red thread leads back.</b> It always runs from your feet to the door. And not every wall in there is a wall.</li></ol><p id="keys"></p><button class="btn" id="descend">Take the torch and go in</button></div></div>
+    <div id="aid"><button id="ember" aria-pressed="false">Ember<b>3</b><kbd>E</kbd></button><button id="torch">Torch<kbd>Space</kbd></button></div>
     <div id="pad"><button data-m="l" aria-label="Turn left">&#8634;</button><button data-m="f" aria-label="Walk forward">&#8593;</button><button data-m="r" aria-label="Turn right">&#8635;</button><button data-m="b" aria-label="Step back">&#8595;</button></div>
+    <div id="code" role="dialog" tabindex="-1"></div>
+    <p id="walls"></p>
+    <div id="codex"><p id="riddle" aria-live="polite"></p><div id="slots" role="group" aria-label="The nine rings"></div><div id="tiles" role="group" aria-label="Letters you found"></div><p class="row"><button id="unset">Take one back</button><button id="help">A hint</button></p></div>
+    <div id="done"><h3 id="title"></h3><p id="why-so"></p><p id="score"></p><p class="row"><button class="btn" id="over-again">Go in again</button><button id="over-see">See the pictures</button></p></div>
     <button id="leave" hidden>Leave</button>
   </div>
   <details id="cheat"><summary>Skip the Minotaur and walk the gallery instead</summary><div id="hung"></div></details>
@@ -325,7 +331,7 @@
     <p id="seal-said" aria-live="polite"></p>
     <p class="row"><button class="btn" id="last-door" hidden>Open the last door</button></p>
     <p class="tunis">The small stars are the real ones, over Tunis right now.</p>
-    <details><summary>Pictures, music and other credits</summary><p>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons, the Internet Archive and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824, public domain, from the Library of Congress. Charon’s fare is a silver tetradrachm from Sicily, 4th century BC, from the Cleveland Museum of Art (CC0). The pact shows <i>Faust</i>, etched by Rembrandt around 1652, from the National Gallery of Art (CC0), and is written on a blank leaf of the Towneley Lectionary, 16th century, from the New York Public Library, public domain. Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music: Gnossiennes No. 1 and No. 3 by Erik Satie, played by La Pianista, public domain.</p></details>
+    <details><summary>Pictures, music and other credits</summary><p>Engravings by Gustave Doré and drawings by Leonardo da Vinci, public domain, from Wikimedia Commons, the Internet Archive and the Yale Center for British Art. The Laboratory, engraved by J. G. Murray after W. Hunt, 1842, from <a href="https://wellcomecollection.org">Wellcome Collection</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), cropped and animated. Chess problems from Lichess (CC0). Star catalogue from d3-celestial by Olaf Frohn (BSD). Bell Rock Lighthouse, drawn by J. M. W. Turner and engraved by W. H. Horsburgh, 1824, public domain, from the Library of Congress. The walls of bone in the labyrinth are from a photograph of the Paris catacombs by Jorge Láscar (<a href="https://commons.wikimedia.org/wiki/File:Catacombes_de_Paris_(22428736146).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), straightened and toned. The herb is <i>Allium magicum</i>, drawn by Sydenham Edwards for Curtis’s Botanical Magazine, 1809, public domain. Charon’s fare is a silver tetradrachm from Sicily, 4th century BC, from the Cleveland Museum of Art (CC0). The pact shows <i>Faust</i>, etched by Rembrandt around 1652, from the National Gallery of Art (CC0), and is written on a blank leaf of the Towneley Lectionary, 16th century, from the New York Public Library, public domain. Stone photographed by Poly Haven (CC0). Labyrinth drawn with three.js. Music by Erik Satie: Gnossiennes No. 1 and No. 3, played by La Pianista, and Gymnopédie No. 1, played by Robin Alciatore, public domain.</p></details>
   </div>
 </footer>
 </main>
@@ -354,32 +360,36 @@
   <p class="row top"><button id="last-skip" hidden>Skip ahead</button><button id="last-out">Close</button></p>
 </dialog>
 
-<script src="store.js?v=1229i"></script>
-<script src="menu.js?v=1229i"></script>
-<script src="pulse.js?v=1229i"></script>
-<script src="plates.js?v=1229i"></script>
-<script src="descent.js?v=1229i"></script>
-<script src="crossing.js?v=1229i"></script>
-<script src="journey.js?v=1229i"></script>
-<script src="letters.js?v=1229i"></script>
-<script src="halo.js?v=1229i"></script>
-<script src="storm.js?v=1229i"></script>
-<script src="projects.js?v=1229i"></script>
-<script src="lab.js?v=1229i"></script>
-<script src="agents.js?v=1229i"></script>
-<script src="notebook.js?v=1229i"></script>
-<script src="anatomy.js?v=1229i"></script>
-<script src="skills.js?v=1229i"></script>
-<script src="lastdoor.js?v=1229i"></script>
-<script src="stars.js?v=1229i"></script>
-<script src="myths.js?v=1229i"></script>
-<script src="sky.js?v=1229i"></script>
-<script src="ending.js?v=1229i"></script>
-<script src="rules.js?v=1229i"></script>
-<script src="puzzles.js?v=1229i"></script>
-<script src="chess.js?v=1229i"></script>
-<script src="maze.js?v=1229i"></script>
-<script src="pact.js?v=1229i"></script>
-<script src="sound.js?v=1229i"></script>
+<script src="store.js?v=1231e"></script>
+<script src="daily.js?v=1231e"></script>
+<script src="menu.js?v=1231e"></script>
+<script src="pulse.js?v=1231e"></script>
+<script src="plates.js?v=1231e"></script>
+<script src="descent.js?v=1231e"></script>
+<script src="crossing.js?v=1231e"></script>
+<script src="journey.js?v=1231e"></script>
+<script src="letters.js?v=1231e"></script>
+<script src="halo.js?v=1231e"></script>
+<script src="storm.js?v=1231e"></script>
+<script src="projects.js?v=1231e"></script>
+<script src="lab.js?v=1231e"></script>
+<script src="agents.js?v=1231e"></script>
+<script src="notebook.js?v=1231e"></script>
+<script src="anatomy.js?v=1231e"></script>
+<script src="skills.js?v=1231e"></script>
+<script src="lastdoor.js?v=1231e"></script>
+<script src="stars.js?v=1231e"></script>
+<script src="myths.js?v=1231e"></script>
+<script src="sky.js?v=1231e"></script>
+<script src="ending.js?v=1231e"></script>
+<script src="rules.js?v=1231e"></script>
+<script src="puzzles.js?v=1231e"></script>
+<script src="chess.js?v=1231e"></script>
+<script src="maze-names.js?v=1231e"></script>
+<script src="maze-stone.js?v=1231e"></script>
+<script src="maze-codes.js?v=1231e"></script>
+<script src="maze.js?v=1231e"></script>
+<script src="pact.js?v=1231e"></script>
+<script src="sound.js?v=1231e"></script>
 </body>
 </html>
