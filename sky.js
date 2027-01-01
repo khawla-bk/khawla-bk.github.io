@@ -64,7 +64,8 @@ if (typeof document !== 'undefined') {
       g.strokeStyle = en === hot ? '#e3c58c' : '#a08a5c'; g.globalAlpha = en === hot ? .95 : .42; g.lineWidth = en === hot ? 1.8 : 1;
       for (const [a, b] of segs) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
     }
-    const chosen = hits.find(h => h[0] === told); // planets come later, and get a ring instead
+    const parts = hits.filter(h => h[0] === told); if (parts[1]) { parts[0][6] = parts[0][5]; parts[0][5] = parts.flatMap(h => h[5]); } // the Serpent is in two pieces
+    const chosen = parts[0]; // planets come later, and get a ring instead
     g.globalAlpha = 1; const k = Math.max(.75, S / 620), named = [];
     for (const [ra, dec, m, bv, n] of STARS) { const a = Sky.altaz(ra, dec, t); if (a[0] < 0) continue; const p = xy(a); g.fillStyle = tint(bv); g.beginPath(); g.arc(...p, Math.max(.5, (4.9 - m) * .72) * k, 0, 7); g.fill(); if (n && m < 1.1) named.push([n, p]); }
     // The chosen figure, traced star by star in gold
@@ -86,7 +87,7 @@ if (typeof document !== 'undefined') {
       const box = ([a, b]) => { a = Math.max(w / 2, Math.min(S - w / 2, a)); return [a - w / 2, b - size * .85, a + w / 2, b + size * .3]; }, free = s => { const q = box(s); return !taken.some(o => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]); };
       const s = spots.find(free) || spots[0]; taken.push(box(s)); label(n, ...s, c, size);
     };
-    const big = [chosen, hits.find(x => x[0] === hot)].filter((h, i, a) => h?.[5] && a.indexOf(h) === i); big.forEach((h, i) => put(called(h[0]), [h[2][0], Math.max(40, Math.min(...h[5].flat().map(q => q[1])) - 24)], 0, i || h[0] !== told ? '#e3c58c' : '#ffcf7d', 22));
+    const big = [chosen, hits.find(x => x[0] === hot)].filter((h, i, a) => h?.[5] && a.indexOf(h) === i); big.forEach((h, i) => put(called(h[0]), [h[6] ? h[6].flat().sort((a, b) => a[1] - b[1])[0][0] : h[2][0], Math.max(40, Math.min(...(h[6] || h[5]).flat().map(q => q[1])) - 24)], 0, i || h[0] !== told ? '#e3c58c' : '#ffcf7d', 22));
     const seen = [], late = [];
     for (const n of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun']) {
       const a = Sky.altaz(...B[n], t); if (a[0] < 0) continue; if (n !== 'Sun') seen.push(n === 'Moon' ? 'the Moon' : n);
@@ -106,7 +107,7 @@ if (typeof document !== 'undefined') {
     if (calm) return draw(); const from = performance.now(), id = ++going; const step = at => { if (id !== going) return; trace = Math.max(0, Math.min(1, (at - from) / 900)); draw(); if (trace < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let going = 0;
-  const heard = new Set(), another = quiet => { let up = hits.filter(h => MYTHS[h[0]] && h[4] > 15 && h[0] !== told && !heard.has(h[0])).sort((a, b) => b[4] - a[4]); if (!up.length) { heard.clear(); up = hits.filter(h => MYTHS[h[0]] && h[0] !== told); } if (up[0]) { heard.add(up[0][0]); tell(up[0][0], quiet); } };
+  const heard = new Set(), another = quiet => { let up = hits.filter(h => MYTHS[h[0]] && h[4] > 15 && h[0] !== told && !heard.has(h[0])).sort((a, b) => (a[3] === 3) - (b[3] === 3) || b[4] - a[4]); if (!up.length) { heard.clear(); up = hits.filter(h => MYTHS[h[0]] && h[0] !== told); } if (up[0]) { heard.add(up[0][0]); tell(up[0][0], quiet); } };
   const away = (x, y, a, b) => { const u = b[0] - a[0], v = b[1] - a[1], f = Math.max(0, Math.min(1, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1))); return Math.hypot(a[0] + u * f - x, a[1] + v * f - y); };
   const point = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = 34, n = null;
     for (const h of hits) { const d = h[5] ? Math.min(...h[5].map(([a, b]) => away(x, y, a, b))) : Math.hypot(h[2][0] - x, h[2][1] - y) - 14; if (d < best) { best = d; n = h[0]; } }
