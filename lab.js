@@ -1,26 +1,54 @@
 // The laboratory: a shader lights an 1842 engraving with its own furnace, lamp and retort.
-// Each vote feeds one of the three. Without WebGL2 the plain engraving stays in place.
+// Visitors put two things on the fire. What happens is real chemistry, and the picture shows it.
+// Without WebGL2 the plain engraving stays in place.
 {
 const box = document.querySelector('#lab'), pic = box.querySelector('img'), canvas = box.querySelector('canvas');
-const buttons = [...document.querySelectorAll('#ideas button')], said = document.querySelector('#lab-said');
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const HEARD = ['The furnace takes the ferry idea. You can hear it catch.', 'Somebody lights the lamp. The labyrinth will have to wait its turn.', 'The retort starts to boil. The raven is not pleased.'];
-const kept = Keep.get('lab', []);
-const votes = [0, 1, 2].map(i => Array.isArray(kept) && kept[i] ? 1 : 0), heat = [...votes];
+const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const THINGS = ['Copper', 'Iron', 'Sulphur', 'Saltpetre', 'Charcoal', 'Vinegar'];
+const ALONE = ['Copper, the metal of Venus. What goes with it?', 'Iron, the metal of Mars. What goes with it?', 'Sulphur. The Bible calls it brimstone. What goes with it?', 'Saltpetre, scraped from old cellar walls. What goes with it?', 'Charcoal, which every furnace eats. What goes with it?', 'Vinegar, wine that stayed too long. What goes with it?'];
+// What each pair does, and how the picture shows it: [name, words, furnace, lamp, retort, smoke, sparks, flash, flame colour, colour in the glass]
+const AMBER = [.80, .60, .34], FIRE = null;
+const PAIRS = {
+  '0-1': ['Two warm metals', 'Nothing. They lie there and glow a little. An experiment that fails politely is still an answer.', .55, .3, 0, 0, 0, 0, FIRE, AMBER],
+  '0-2': ['A black bride', 'They glow by themselves once it starts, and the red copper comes out blue and black.', .9, .2, .4, .6, .2, 0, [.35, .45, 1], [.10, .12, .20]],
+  '0-3': ['Two colours in one fire', 'Saltpetre burns violet, and copper turns the edge of a flame blue. Fireworks are made of this patience.', 1, .3, .3, .5, .5, .1, [.52, .34, 1], AMBER],
+  '0-4': ['Nothing to win back', 'The copper only gets hot. Had it been copper ore, the charcoal would have stolen the oxygen and left you metal. That trick began an age.', .9, .2, 0, .3, .1, 0, FIRE, AMBER],
+  '0-5': ['Verdigris', 'Wait a few weeks and the copper grows a blue crust. Painters scraped it off and called it verdigris. It was lovely, and it rarely lasted.', .25, .7, 1, .4, 0, 0, FIRE, [.20, .52, .62]],
+  '1-2': ['It lights itself', 'Warm one corner, take the flame away, and the glow walks through the rest alone. What is left is neither iron nor sulphur.', 1, .1, .2, .7, .3, .15, [1, .25, .06], [.16, .12, .10]],
+  '1-3': ['Gold rain', 'Iron filings in a fierce fire burn in the air and fall as golden sparks. Every sparkler does this.', 1, .2, 0, .5, 1, .25, [1, .72, .34], AMBER],
+  '1-4': ['Steel', 'Keep the iron red among the coals for days, and it drinks a little of them. Too little is iron, too much is brittle, and just enough is a sword.', 1, 0, 0, .2, .35, 0, [1, .46, .16], AMBER],
+  '1-5': ['Cabinetmaker’s black', 'Leave iron in vinegar overnight, brush it on oak, and the oak turns black. It’s older than most of the furniture it has faked.', .2, .8, .9, .3, 0, 0, FIRE, [.14, .11, .10]],
+  '2-3': ['Too quick', 'It hisses, and burns faster than it should. There’s one more thing on this table that it shouldn’t meet, so I’m moving the charcoal.', 1, .5, .1, 1, .6, .5, [.62, .55, 1], AMBER],
+  '2-4': ['A blue flame', 'Sulphur melts red and burns blue, and the whole room smells of struck matches. Miners once took it for a door to Hell.', .9, .1, .2, .9, 0, 0, [.22, .36, 1], [.50, .10, .05]],
+  '2-5': ['They ignore each other', 'The sulphur floats about in the vinegar, and nothing else happens. Write it down anyway.', .3, .5, .5, .3, 0, 0, FIRE, [.78, .66, .28]],
+  '3-4': ['The elixir', 'It flares white and violet. Chinese alchemists were looking for eternal life around here, and found gunpowder next door.', 1, .6, .1, .9, .8, .8, [.80, .62, 1], AMBER],
+  '3-5': ['Cold by a fire', 'Saltpetre takes in heat when it dissolves, so the glass goes cold in your hand. In Renaissance Italy they cooled wine with it.', .1, .5, .9, .8, 0, 0, FIRE, [.50, .62, .80]],
+  '4-5': ['A clean slate', 'The charcoal keeps the colour and the smell, and the vinegar drips out clear. Every water filter still works this way.', .3, .6, .9, .3, 0, 0, FIRE, [.66, .66, .64]]
+};
+const ALL = Object.keys(PAIRS), kept = Keep.get('tried', []), tried = new Set(Array.isArray(kept) ? kept.filter(k => PAIRS[k]) : []);
+let picked = [], done = false; const fire = { heat: [0, 0, 0], puff: 0, spark: .08, flash: 0, dye: 0, hue: [1, .44, .15], brew: AMBER }, want = { ...fire, heat: [0, 0, 0] };
 let draw = () => {};
-
-const show = () => buttons.forEach((b, i) => b.setAttribute('aria-pressed', !!votes[i]));
-buttons.forEach((b, i) => b.onclick = () => {
-  votes[i] = 1 - votes[i]; Keep.set('lab', votes); show();
-  const n = votes[0] + votes[1] + votes[2];
-  said.textContent = n === 3 ? 'Everything is on the fire at once. This is how plans get late.' : votes[i] ? HEARD[i] : n ? 'Vote taken back. That corner cools down.' : 'The laboratory goes quiet and waits for an idea.';
-  draw();
-});
-show();
+const say = (t, words) => { $('#lab-t').textContent = t; $('#lab-said').textContent = words; };
+const idle = () => say('The fire is waiting', tried.size === ALL.length ? 'You tried all fifteen pairs. Each gold mark below is one of them: press it, and it happens again.' : tried.size ? `You tried ${tried.size} of ${ALL.length} pairs. The gold marks below are your notes: press one to see it again. The dark ones are still waiting for you.` : 'Six things make fifteen pairs. One of them rains gold, one lights itself, and some do nothing at all, which counts too. Each pair you try leaves a mark below.');
+const keys = THINGS.map((name, i) => { const b = Object.assign(document.createElement('button'), { textContent: name, onclick: () => put(i) }); $('#ideas').append(b); return b; });
+const marks = ALL.map(k => { const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { onclick: () => { picked = []; k.split('-').forEach(n => put(+n)); } }); li.append(b); $('#lab-log').append(li); return b; });
+const show = now => {
+  keys.forEach((b, i) => b.setAttribute('aria-pressed', picked.includes(i)));
+  marks.forEach((b, i) => { const k = ALL[i], on = tried.has(k); b.disabled = !on; b.className = (on ? 'on' : '') + (k === now ? ' at' : ''); b.title = on ? PAIRS[k][0] : ''; b.setAttribute('aria-label', on ? `${PAIRS[k][0]}, do it again` : 'Not tried yet'); });
+};
+const put = i => {
+  if (done) { picked = []; done = false; } if (picked.includes(i)) picked = []; else picked.push(i);
+  if (!picked.length) { Object.assign(want, { heat: [0, 0, 0], puff: 0, spark: .08, dye: 0, brew: AMBER }); idle(); show(); return draw(); }
+  if (picked.length === 1) { Object.assign(want, { heat: [.35, .25, .1], puff: 0, spark: .2, dye: 0 }); say(THINGS[i], `${ALONE[i].slice(THINGS[i].length + 2)} Choose a second thing, and watch the furnace.`); show(); return draw(); }
+  done = true; const k = [...picked].sort().join('-'), [name, words, F, L, B, puff, spark, flash, hue, brew] = PAIRS[k], first = !tried.has(k); tried.add(k); Keep.set('tried', [...tried]);
+  Object.assign(want, { heat: [F, L, B], puff, spark, dye: hue ? 1 : 0, brew }); if (hue) want.hue = hue; if (!calm) fire.flash = flash;
+  const n = tried.size; say(name, `${words}${first && n === ALL.length ? ' That was the last one. Fifteen experiments, and the laboratory is still standing.' : ''}`); show(k); draw();
+};
+idle(); show();
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D art; uniform float t; uniform vec3 heat; uniform vec3 hand; uniform vec2 size; uniform float beat; out vec4 o;
+uniform sampler2D art; uniform float t; uniform vec3 heat; uniform vec3 hand; uniform vec2 size; uniform float beat, puff, spark, flash, dye; uniform vec3 hue, brew; out vec4 o;
 const float R = 1.112;
 float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
@@ -59,7 +87,7 @@ void main(){
   float g=texture(art,w).r; g=pow(g,1.12);
   float f1=.78+.44*n(vec2(t*5.1,1.)), f2=.8+.4*n(vec2(t*6.7,8.)), f3=.93+.14*n(vec2(t*3.1,4.)); f1+=beat*.55; f2+=beat*.55; f3+=beat*.6;
   float fl=.34+F*.95, ll=.12+L*1.15, bl=.16+B*.9;
-  vec3 ember=vec3(1.,.44,.15), oil=vec3(1.,.74,.40), brew=vec3(.62,.74,.42);
+  vec3 ember=mix(vec3(1.,.44,.15),hue,dye*.8), oil=vec3(1.,.74,.40);
   vec3 lit=vec3(.255,.245,.265);
   lit+=ember*fl*(f1*.95*lamp(u,vec2(.24,.80),26.)+f2*.55*lamp(u,vec2(.31,.60),75.)+f1*.4*lamp(u,vec2(.02,.84),60.));
   lit+=oil*ll*f3*(1.0*lamp(u,vec2(.737,.28),13.)+.35*lamp(u,vec2(.737,.28),130.));
@@ -70,14 +98,16 @@ void main(){
 
   // Furnace mouths and coals
   float a=fire(u,vec4(.283,.675,.325,.815),2.,F)+fire(u,vec4(.0,.765,.053,.90),9.,F*.9)+.9*fire(u,vec4(.260,.553,.278,.602),5.,F)+.9*fire(u,vec4(.330,.553,.348,.580),7.,F);
-  c+=mix(vec3(.95,.20,.03),vec3(1.,.72,.30),smoothstep(.3,.95,a))*a*(.2+.8*dark)*(.6+F*.75);
+  c+=mix(mix(vec3(.95,.20,.03),hue*.9,dye),mix(vec3(1.,.72,.30),hue*.5+.5,dye),smoothstep(.3,.95,a))*a*(.2+.8*dark)*(.6+F*.75);
   float bed=smoothstep(1.,.35,length((u-vec2(.243,.828))/vec2(.066,.034)));
   float coal=pow(fbm(u*vec2(95.,88.)+vec2(0,t*.05)),2.)*2.6*(.65+.5*n(u*40.+t*.7));
-  c+=vec3(1.,.27,.06)*bed*coal*(.35+.65*dark)*(.45+F*.95)*f1;
+  c+=mix(vec3(1.,.27,.06),hue,dye*.45)*bed*coal*(.35+.65*dark)*(.45+F*.95)*f1;
   // Sparks
-  for(int i=0;i<12;i++){ float k=float(i), p=fract(t*(.10+.09*h(vec2(k,2.)))+h(vec2(k,6.)));
-    vec2 s=vec2(.20+.09*h(vec2(k,floor(t*.1)))+sin(p*8.+k)*.012+p*.03,.81-p*.36);
-    c+=vec3(1.,.5,.16)*smoothstep(.0022,.0004,far(u,s))*(1.-p)*step(k,1.+F*11.); }
+  for(int i=0;i<46;i++){ float k=float(i); if(k>1.+F*9.+spark*spark*36.) break; float p=fract(t*(.10+.09*h(vec2(k,2.)))*(1.+spark*1.6)+h(vec2(k,6.))), wide=spark*spark;
+    vec2 s=vec2(.20+.09*h(vec2(k,floor(t*.1)))+sin(p*8.+k)*.012+p*(.03+(h(vec2(k,4.))-.5)*.34*wide),.81-p*.36*(1.+.5*wide)+p*p*.30*wide);
+    c+=mix(vec3(1.,.5,.16),vec3(1.,.74,.36),wide)*smoothstep(.0022+.0014*wide,.0004,far(u,s))*(1.-p)*(1.+wide); }
+  // A flare lights the whole room for a moment
+  c+=g*mix(vec3(1.),hue,.35)*flash*1.7*lamp(u,vec2(.27,.74),7.)+mix(vec3(1.),hue,.25)*flash*.9*lamp(u,vec2(.27,.77),90.);
 
   // Oil flame in the glass chimney
   vec2 q=(u-vec2(.737,.296))*vec2(R,1); float up=-q.y/(.022+.016*L);
@@ -99,7 +129,7 @@ void main(){
   float p=fract(t*(.42+F*.35)), fall=p<.45?0.:((p-.45)/.55)*((p-.45)/.55); vec2 d=vec2(.3795,.659+fall*.125);
   c+=vec3(.85,.82,.72)*smoothstep(1.,.3,length((u-d)*vec2(R,.62)/.0034))*(p<.45?p/.45:1.)*.75;
 
-  float v=steam(u,vec2(.617,.703),.36,.040)*(.42+.2*(F+L+B)) + steam(u,vec2(.245,.335),.31,.034)*(.10+F*.62) + steam(u,vec2(.505,.352),.26,.026)*(.08+F*.42) + steam(u,vec2(.337,.412),.2,.012)*(.1+B*.7);
+  float v=(1.+puff*1.5)*steam(u,vec2(.617,.703),.36,.040)*(.42+.2*(F+L+B)) + steam(u,vec2(.245,.335),.31,.034)*(.10+F*.42+puff*1.1) + steam(u,vec2(.505,.352),.26,.026)*(.08+F*.42) + steam(u,vec2(.337,.412),.2,.012)*(.1+B*.7);
   c+=(vec3(.40,.38,.37)+lit*.22)*v*.95;
   vec2 e=u*(1.-u); c*=.35+.65*smoothstep(0.,.055,e.x*e.y*1.6+.004);
   c=1.-exp(-c*1.55);
@@ -107,7 +137,7 @@ void main(){
 }`;
 
 const start = async () => {
-  const img = await Plates.get('lab'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
+  const img = await Plates.get('lab'), gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return;
   const p = gl.createProgram();
   for (const [kind, src] of [[gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, FRAG]]) {
@@ -122,7 +152,7 @@ const start = async () => {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-  const at = Object.fromEntries(['t', 'heat', 'hand', 'size', 'beat'].map(k => [k, gl.getUniformLocation(p, k)]));
+  const at = Object.fromEntries(['t', 'heat', 'hand', 'size', 'beat', 'puff', 'spark', 'flash', 'dye', 'hue', 'brew'].map(k => [k, gl.getUniformLocation(p, k)]));
   const hand = [.5, .5, 0]; let near = 0, beat = 0, on = false, id = 0, last = 0, clock = 20, scale = Math.min(devicePixelRatio || 1, 1.75), slow = 0;
   const fit = () => {
     const w = Math.round(box.clientWidth * scale), h = Math.round(box.clientHeight * scale);
@@ -130,7 +160,7 @@ const start = async () => {
   };
   const paint = () => {
     fit(); gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform1f(at.t, clock); gl.uniform1f(at.beat, beat); gl.uniform3fv(at.heat, heat); gl.uniform3fv(at.hand, hand); gl.uniform2f(at.size, canvas.width, canvas.height);
+    gl.uniform1f(at.t, clock); gl.uniform1f(at.beat, beat); gl.uniform3fv(at.heat, fire.heat); gl.uniform3fv(at.hue, fire.hue); gl.uniform3fv(at.brew, fire.brew); for (const k of ['puff', 'spark', 'flash', 'dye']) gl.uniform1f(at[k], fire[k]); gl.uniform3fv(at.hand, hand); gl.uniform2f(at.size, canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => {
@@ -139,7 +169,7 @@ const start = async () => {
     // Drop the resolution on machines that can't keep up
     slow = gap > 28 && gap < 400 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 24 && scale > .75) { scale *= .8; slow = 0; }
-    votes.forEach((v, i) => heat[i] += (v - heat[i]) * (1 - Math.exp(-dt * 1.8)));
+    const ease = 1 - Math.exp(-dt * 1.8), near3 = k => { fire[k] = fire[k].map((v, i) => v + (want[k][i] - v) * ease); }; ['heat', 'hue', 'brew'].forEach(near3); for (const k of ['puff', 'spark', 'dye']) fire[k] += (want[k] - fire[k]) * ease; fire.flash *= Math.exp(-dt * 2.4);
     beat += (Pulse.high() - beat) * .35; hand[2] += (near - hand[2]) * (1 - Math.exp(-dt * 5));
     paint(); id = requestAnimationFrame(tick);
   };
@@ -147,12 +177,12 @@ const start = async () => {
   box.onpointermove = e => { if (e.pointerType === 'touch') return; const r = box.getBoundingClientRect(); hand[0] = (e.clientX - r.left) / r.width; hand[1] = (e.clientY - r.top) / r.height; near = 1; };
   box.onpointerleave = () => near = 0;
   canvas.addEventListener('webglcontextlost', () => { on = false; canvas.classList.remove('in'); });
-  if (calm) { // One still picture, redrawn when a vote changes it
-    draw = () => { votes.forEach((v, i) => heat[i] = v); paint(); };
+  if (calm) { // One still picture, redrawn when the fire changes
+    draw = () => { Object.assign(fire, want, { flash: 0 }); paint(); };
     new ResizeObserver(draw).observe(box); canvas.classList.add('in'); return;
   }
   paint(); canvas.classList.add('in');
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(box);
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => {}); } }, { rootMargin: '700px' }).observe(box);
+if (!Phone) new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => {}); } }, { rootMargin: '700px' }).observe(box);
 }

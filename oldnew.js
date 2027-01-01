@@ -1,4 +1,4 @@
-// Halo, as something to do: an invented old client area, rebuilt one part at a time while the rest keeps working.
+// Old and new on one page, as something to do: an invented old client area, rebuilt one part at a time while the rest keeps working.
 // Each new part sets a ring of angels turning in Doré's engraving beside it.
 {
 const art = document.querySelector('.rose'), canvas = art.querySelector('canvas'), app = document.querySelector('#area'), told = document.querySelector('#area-said'), tongue = document.querySelector('#area-lang');
@@ -82,5 +82,5 @@ const start = async () => {
   art.classList.add('alive'); fit(); new ResizeObserver(fit).observe(art);
   if (!calm) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } }).observe(art);
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => art.classList.remove('alive')); } }, { rootMargin: '900px' }).observe(art);
+if (!Phone) new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => art.classList.remove('alive')); } }, { rootMargin: '900px' }).observe(art);
 }

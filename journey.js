@@ -8,12 +8,13 @@ const SCENES = [
   ['rail', [.5, .45], [.5, .3, .3], 2], ['charon', [.5, .52], [.55, .4, .3], .55], ['castle', [.6, .42], [.75, .38, .5], 2], ['ruins', [.5, .24], [.31, .14, 1], 2]
 ];
 // The walk under the gate and the crossing with Charon are longer than an ordinary step
-const WALK = still.matches ? 1 : 2.6, RIVER = 5, SAIL = still.matches ? 1 : 3.4, long = stops.slice(1).map((_, i) => i === 0 ? WALK : i === RIVER ? SAIL : 1);
+const WALK = still.matches || Phone ? 1 : 2.6, RIVER = 5, SAIL = still.matches || Phone ? 1 : 3.4, long = stops.slice(1).map((_, i) => i === 0 ? WALK : i === RIVER ? SAIL : 1);
 const legs = long.reduce((a, b) => a + b), toScroll = i => long.slice(0, i).reduce((a, b) => a + b, 0) / legs, toStop = x => { x *= legs; let i = 0; while (i < last - 1 && x > long[i]) x -= long[i++]; return i + Math.min(1, x / long[i]); };
 document.querySelector('.ride').style.height = `${(legs + 1) * 115}vh`;
 
 const bar = $('#line');
 bar.innerHTML = stops.map((s, i) => `<li><button aria-label="${s.dataset.n}"><b>${s.dataset.n}</b><span>${s.dataset.y}</span></button></li>`).join('');
+const Rides = { top: i => ride.offsetTop + (ride.offsetHeight - innerHeight) * toScroll(i) }; self.Rides = Rides; // for the tour
 const go = i => { const r = ride.offsetHeight - innerHeight; scrollTo({ top: ride.offsetTop + r * toScroll(i), behavior: still.matches ? 'auto' : 'smooth' }); };
 [...bar.children].forEach((li, i) => li.firstChild.onclick = () => go(i));
 // "Enter anyway" walks you in slowly. Any scroll, touch or key hands the pace back to the visitor.
@@ -25,12 +26,12 @@ const lead = (i, ms) => {
   const step = now => { began ||= now; const x = Math.min(1, (now - began) / ms); scrollTo({ top: from + (to - from) * (.5 - Math.cos(Math.PI * x) / 2), behavior: 'instant' }); guide = x < 1 ? requestAnimationFrame(step) : 0; };
   guide = requestAnimationFrame(step);
 };
-$('#board').onclick = () => lead(1, 9000);
+$('#board').onclick = () => lead(1, Phone ? 4500 : 9000);
 // Charon's fare. The coin turns over on its way to his hand, his eyes light up, and he starts to row.
 let paid = false, river = null; const oath = $('#oath'), veil = $('.veil');
 $('#fare').onclick = e => {
   const b = e.currentTarget, first = !paid; paid = true; dirty = true; b.textContent = 'Cross the river';
-  if (!first || !river || still.matches) return lead(RIVER + 1, 17000);
+  if (!first || !river || still.matches) return lead(RIVER + 1, Phone ? 5000 : 17000);
   const from = b.getBoundingClientRect(), box = cv.getBoundingClientRect(), [hx, hy] = river.hand(), size = Math.max(74, Math.min(120, innerWidth * .08)), x0 = from.left + from.width / 2, y0 = from.top, x1 = box.left + hx * box.width, y1 = box.top + hy * box.height;
   const coin = Object.assign(document.createElement('div'), { className: 'coin' }); coin.setAttribute('aria-hidden', 'true'); coin.style.width = size + 'px';
   coin.append(...river.coin.map(src => Object.assign(new Image(), { src, alt: '' }))); document.body.append(coin);
@@ -164,14 +165,14 @@ if (ready) {
   let queue = Promise.resolve();
   const load = i => {
     const n = SCENES[i]?.[0]; if (!n || n in tex) return;
-    if (!i && !trying) { // the gate comes in layers; if that fails, the flat engraving takes its place
+    if (!i && !trying && !Phone) { // the gate comes in layers; if that fails, the flat engraving takes its place
       trying = true; tex[n] = null; const mine = tex;
       queue = queue.then(() => Plates.get('gate-deep')).then(ls => Promise.all(ls.map(async l => { const img = new Image(); img.src = l.src; await img.decode(); return { ...l, img }; }))).then(ls => {
         if (mine !== tex) return; gate = Descent(gl, ls); tex[n] = [null, 1700, 1366]; born[n] = performance.now(); dirty = true; u.use();
       }).catch(() => { if (mine === tex) { delete tex[n]; u.use(); load(0); } });
       return;
     }
-    if (i === RIVER && !sailing) { // so does the river
+    if (i === RIVER && !sailing && !Phone) { // so does the river
       sailing = true; tex[n] = null; const mine = tex;
       queue = queue.then(() => Plates.get('river-deep')).then(ls => Promise.all(ls.map(async l => { const img = new Image(); img.src = l.src; await img.decode(); return { ...l, img }; }))).then(ls => {
         if (mine !== tex) return; river = Crossing(gl, ls, u.flat); tex[n] = [null, 1500, 1920]; born[n] = performance.now(); dirty = true; u.use();
@@ -194,7 +195,7 @@ if (ready) {
   stage.addEventListener('touchmove', e => stir(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
   stage.addEventListener('click', e => { if (e.target.closest('button,a')) return; strike = [e.clientX / innerWidth, e.clientY / innerHeight]; if (touch) { own = true; aim = [...strike]; } flash = 1; dirty = true; if (river && t > RIVER - .3) river.drop(...strike, 1.3); });
   // Enough pixels to look sharp, few enough to stay smooth
-  const fit = () => Math.min(Math.min(1.5, devicePixelRatio || 1), Math.sqrt(2.1e6 / (stage.clientWidth * stage.clientHeight || 1))) * ease;
+  const fit = () => Math.min(Math.min(1.5, devicePixelRatio || 1), Math.sqrt((Phone ? 4.5e5 : 2.1e6) / (stage.clientWidth * stage.clientHeight || 1))) * ease;
   const size = () => { q = fit(); const w = Math.round(stage.clientWidth * q), h = Math.round(stage.clientHeight * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } dirty = true; };
   new ResizeObserver(size).observe(stage);
   const bind = (slot, i, now) => {

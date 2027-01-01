@@ -19,14 +19,15 @@ const today = Daily.of(), TALES = {}, HINT = {}; for (const [n, what, clue] of D
 // A broken seal stays broken; the three stories start again every day
 const was = Keep.get('seals', {}), old = Array.isArray(was?.stars) ? was.stars : [], have = { maze: was?.maze === true, chess: was?.chess === true, sky: was?.sky === true || !was?.day && old.length === 3, day: today, stars: was?.day === today ? old.filter(n => TALES[n]) : [] };
 const done = k => k === 'stars' ? have.sky : have[k], count = () => KINDS.filter(done).length, among = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`, left = () => Object.keys(TALES).filter(n => !have.stars.includes(n)).map(n => HINT[n]);
-// How far along a seal is: stories heard, or pictures found
-const part = k => k === 'stars' ? have.stars.length : k === 'maze' ? [].concat(Keep.get('maze', [])).length : 0, WHOLE = { maze: 9, chess: 1, stars: 3 };
+const solved = () => { const w = Keep.get('won'); return w?.day === Daily.of() && Array.isArray(w.done) ? new Set(w.done).size : 0; };
+// How far along a seal is: stories heard, problems solved, or pictures found
+const part = k => k === 'stars' ? have.stars.length : k === 'maze' ? [].concat(Keep.get('maze', [])).length : solved(), WHOLE = { maze: 9, chess: 10, stars: 3 };
 const said = $('#seal-said'), found = $('#found'), room = $('#last');
 let shown = null, hide = 0;
 
 const CLUE = {
-  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : `The beast keeps this one. Break all nine codes in the labyrinth, and spell your way out.${part('maze') ? ` ${part('maze')} of 9 codes broken.` : ''}`,
-  chess: () => done('chess') ? 'The board’s seal is broken. Well played.' : 'The board keeps this one. Solve one problem, or beat the Turk.',
+  maze: () => done('maze') ? 'The beast’s seal is broken. You came back out alive.' : Phone ? 'The beast keeps this one, and he only meets people at a computer.' : `The beast keeps this one. Break all nine codes in the labyrinth, and spell your way out.${part('maze') ? ` ${part('maze')} of 9 codes broken.` : ''}`,
+  chess: () => done('chess') ? 'The board’s seal is broken. Ten out of ten.' : `The board keeps this one. Solve all ten of today’s problems.${part('chess') ? ` ${part('chess')} of 10 solved.` : ''}`,
   stars: () => {
     const more = left(), got = have.stars.map(n => TALES[n]); if (done('stars')) return `The sky’s seal is broken. ${more.length ? `It hides three other stories every day. Today: ${among(more)}.` : 'You found all of today’s stories too. There are three more tomorrow.'}`;
     return got.length ? `You found ${among(got)}. Still to find: ${among(more)}.` : `The sky keeps this one. Today it hides three: ${among(more)}.`;
@@ -59,25 +60,27 @@ const star = n => {
 // Behind the door
 const SAY = ['Thou hast crossed the river, outwitted the beast and read the stars.', 'Few come this far.', 'Write to me, for I would gladly know thy name.'];
 const VERT = `#version 300 es
-in vec4 path; in vec4 kind; uniform vec2 size, hand, heart; uniform float T, t, ring, wide, dense, beat, rise, fill; out vec4 tone;
+in vec4 path; in vec4 kind; uniform vec2 size, hand, heart; uniform vec4 page; uniform float T, t, ring, wide, dense, beat, rise, fill, was, lines; out vec4 tone;
 vec2 turn(vec2 p, float a){ float c=cos(a), s=sin(a); return vec2(c*p.x-s*p.y, s*p.x+c*p.y); }
 void main(){
-  float seed = kind.x, k = clamp((T - seed*1.1)/1.7, 0., 1.); k = k*k*k*(k*(k*6.-15.)+10.);
+  // The words are written the way a hand writes them: line by line, from left to right
+  float seed = kind.x, row = clamp(floor((path.w-page.y)/page.w), 0., lines-1.), turnOf = (row + clamp((path.z-page.x)/page.z, 0., 1.))/lines;
+  float k = clamp((T - turnOf*1.5 - seed*.35)/1.45, 0., 1.); k = k*k*k*(k*(k*6.-15.)+10.); float air = sin(k*3.14159)*(1.-kind.w), ink = was < 0. ? k : 1.; // ink: how far this star already belongs to a word
   vec2 a = path.xy - heart, b = path.zw - heart; float far = length(a)/wide;
   a = turn(a, ring*(1.-smoothstep(.55,1.,far))*(1.4-far));                   // the angels wheel around the light
-  vec2 p = heart + turn(mix(a,b,k), sin(k*3.14159)*(.5+seed*.9)*(1.-kind.w)); // and each star flies in a curve
-  p += vec2(sin(t*.7+seed*50.), cos(t*.6+seed*80.))*.5;
-  vec2 d = p - hand; p += normalize(d+.001)*30.*exp(-dot(d,d)/2400.)*(1.-kind.w);
-  float wink = .72 + .28*sin(t*(1.+seed*2.6)+seed*60.);
-  tone = vec4(mix(vec3(1.,.86,.62), vec3(.86,.92,1.), kind.w > .5 ? .9 : fract(seed*7.3)*.7), kind.z*wink*rise*(1.+beat*.6)*mix(1., 1.9-.7*fill, k*(1.-kind.w)));
-  gl_Position = vec4(p/size*vec2(2,-2)+vec2(-1,1), 0, 1); gl_PointSize = kind.y*dense*(1.+beat*.25)*mix(1., 1.4-.3*fill, k*(1.-kind.w));
+  vec2 p = heart + mix(a,b,k) + vec2(cos(seed*40.+k*2.4), sin(seed*71.+k*2.4)-.5)*air*(8.+26.*fract(seed*9.7)); // a little smoke on the way, never a storm
+  p += vec2(sin(t*.7+seed*50.), cos(t*.6+seed*80.))*mix(.5,.22,ink*(1.-kind.w));
+  vec2 d = p - hand; p += normalize(d+.001)*13.*exp(-dot(d,d)/3200.)*(1.-kind.w);
+  float wink = mix(.72 + .28*sin(t*(1.+seed*2.6)+seed*60.), .88 + .12*sin(t*(.6+seed)+seed*60.), ink*(1.-kind.w)) * (1.-.5*air);
+  tone = vec4(mix(vec3(1.,.86,.62), vec3(.86,.92,1.), kind.w > .5 ? .9 : fract(seed*7.3)*.7), kind.z*wink*rise*(1.+beat*.6)*mix(1., mix(was < 0. ? 1. : 1.9-.7*was, 1.9-.7*fill, k), 1.-kind.w));
+  gl_Position = vec4(p/size*vec2(2,-2)+vec2(-1,1), 0, 1); gl_PointSize = kind.y*dense*(1.+beat*.25)*mix(1., mix(was < 0. ? 1. : 1.4-.3*was, 1.4-.3*fill, k), 1.-kind.w);
 }`;
 const FRAG = `#version 300 es
 precision mediump float; in vec4 tone; out vec4 o;
 void main(){ float r = length(gl_PointCoord-.5)*2.; float a = tone.a*(smoothstep(1.,.25,r)); o = vec4(tone.rgb*a, a); }`;
 
 const canvas = room.querySelector('canvas'), plate = room.querySelector('img'), form = $('#thy-name'), field = $('#thy'), word = $('#last-said');
-let gl, U, N, path, kind, buf, W = 0, H = 0, dense = 1, open = false, id = 0, last = 0, clock = 0, T = 0, ring = 0, rise = 0, beat = 0, speed = 1, step = -1, text = '', fixed = 0, rose = null, fill = 1; // fill: how well the stars cover the letters; thin ones burn brighter
+let gl, U, N, path, kind, buf, W = 0, H = 0, dense = 1, open = false, id = 0, last = 0, clock = 0, T = 0, ring = 0, rise = 0, beat = 0, speed = 1, step = -1, text = '', page = [0, 0, 1, 1], lines = 1, fixed = 0, rose = null, was_ = -1, fill = 1; // fill: how well the stars cover the letters; thin ones burn brighter
 const hand = [-999, -999];
 
 // Where the plate sits: full height, centred
@@ -91,45 +94,50 @@ const fromPlate = n => {
 };
 // The words, as large as the space above the two travellers allows
 const fromText = (t, n) => {
-  const top = 74, room = [Math.min(W - 36, 1040), H * .665 - top], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); let lines, s = 118;
-  for (; s > 16; s -= 2) { g.font = `${s}px "IM Fell English","EB Garamond",serif`; lines = ['']; for (const w of t.split(/\s+/)) { const l = lines.at(-1), next = l ? l + ' ' + w : w; if (l && g.measureText(next).width > room[0]) lines.push(w); else lines[lines.length - 1] = next; } if (lines.length * s * 1.12 <= room[1] && lines.every(l => g.measureText(l).width <= room[0])) break; }
-  const f = 2, high = lines.length * s * 1.12; c.width = Math.ceil(W * f); c.height = Math.ceil(high * f + s * f); g.scale(f, f); g.font = `${s}px "IM Fell English","EB Garamond",serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, W / 2, s * 1.0 + i * s * 1.12));
+  const top = 74, room = [Math.min(W - 36, 1040), H * .665 - top], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); let rows, s = 118;
+  for (; s > 16; s -= 2) { g.font = `${s}px "IM Fell English","EB Garamond",serif`; rows = ['']; for (const w of t.split(/\s+/)) { const l = rows.at(-1), next = l ? l + ' ' + w : w; if (l && g.measureText(next).width > room[0]) rows.push(w); else rows[rows.length - 1] = next; } if (rows.length * s * 1.12 <= room[1] && rows.every(l => g.measureText(l).width <= room[0])) break; }
+  const f = 2, high = rows.length * s * 1.12; c.width = Math.ceil(W * f); c.height = Math.ceil(high * f + s * f); g.scale(f, f); g.font = `${s}px "IM Fell English","EB Garamond",serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; rows.forEach((l, i) => g.fillText(l, W / 2, s * 1.0 + i * s * 1.12));
   const px = g.getImageData(0, 0, c.width, c.height).data, y0 = top + (room[1] - high) / 2, all = []; for (let i = 0; i < px.length / 4; i++) if (px[i * 4 + 3] > 130) all.push(i);
+  { const wide = Math.max(...rows.map(l => g.measureText(l).width)); page = [(W - wide) / 2, y0, wide, s * 1.12]; lines = rows.length; }
   fill = Math.min(1, n / (all.length / f / f) * 1.5); shuffle(all); const out = []; for (let i = 0; i < n; i++) { const q = all[i % all.length] ?? 0; out.push([(q % c.width + Math.random()) / f, y0 + (Math.floor(q / c.width) + Math.random()) / f]); } return out;
 };
 const send = () => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[0]); gl.bufferData(gl.ARRAY_BUFFER, path, gl.DYNAMIC_DRAW); };
-const aim = (to, from) => { for (let i = fixed; i < N; i++) { const o = i * 4, e = from ? from[i - fixed] : [path[o + 2], path[o + 3]], q = to[i - fixed]; path[o] = e[0]; path[o + 1] = e[1]; path[o + 2] = q[0]; path[o + 3] = q[1]; } send(); };
+// Every star takes a place near its own: both crowds are lined up from left to right first, so nobody has to cross the sky
+const aim = (to, from) => {
+  const at = i => from ? from[i] : [path[(i + fixed) * 4 + 2], path[(i + fixed) * 4 + 3]], order = (n, x) => Array.from({ length: n }, (_, i) => [x(i) + (Math.random() - .5) * 46, i]).sort((a, b) => a[0] - b[0]).map(q => q[1]), who = order(N - fixed, i => at(i)[0]), where = order(N - fixed, i => to[i][0]);
+  who.forEach((i, k) => path.set([...at(i), ...to[where[k]]], (i + fixed) * 4)); send();
+};
 
 const ready = () => {
   gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return false;
   const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(x)); return false; } gl.attachShader(p, x); }
   gl.bindAttribLocation(p, 0, 'path'); gl.bindAttribLocation(p, 1, 'kind'); gl.linkProgram(p); gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); buf = [gl.createBuffer(), gl.createBuffer()];
   buf.forEach((b, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 0, 0); });
-  U = Object.fromEntries(['size', 'hand', 'heart', 'T', 't', 'ring', 'wide', 'dense', 'beat', 'rise', 'fill'].map(n => [n, gl.getUniformLocation(p, n)])); return true;
+  U = Object.fromEntries(['size', 'hand', 'heart', 'T', 't', 'ring', 'wide', 'dense', 'beat', 'rise', 'fill', 'was', 'page', 'lines'].map(n => [n, gl.getUniformLocation(p, n)])); return true;
 };
 const measure = () => {
   W = room.clientWidth; H = room.clientHeight; dense = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(W * dense); canvas.height = Math.round(H * dense);
   // The real stars over Tunis stay where they are, behind the words
   const now = Date.now(), sky = []; for (const [ra, dec, mag] of STARS) { const [alt, az] = Sky.altaz(ra, dec, now), x = W / 2 + (az - 180) / 200 * W, y = H * .8 * (1 - alt / 85); if (alt > 3 && x > 0 && x < W && y > 0) sky.push([x, y, mag]); }
-  const loose = W < 700 ? 15000 : 30000; fixed = sky.length; N = fixed + loose; path = new Float32Array(N * 4); kind = new Float32Array(N * 4);
+  const loose = W < 700 ? 15000 : 44000; fixed = sky.length; N = fixed + loose; path = new Float32Array(N * 4); kind = new Float32Array(N * 4);
   sky.forEach(([x, y, m], i) => { path.set([x, y, x, y], i * 4); kind.set([Math.random(), Math.max(1.6, (5.4 - m) * 1.1), Math.min(.8, .2 + (5 - m) * .13), 1], i * 4); });
   for (let i = fixed; i < N; i++) { const big = Math.random() < .035; kind.set([Math.random(), big ? 3.6 : 1.5 + Math.random() * .7, big ? .8 : .62, 0], i * 4); }
   gl.bindBuffer(gl.ARRAY_BUFFER, buf[1]); gl.bufferData(gl.ARRAY_BUFFER, kind, gl.STATIC_DRAW);
 };
 const draw = () => {
-  const [x, y, w, h] = frame(); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(U.size, W, H); gl.uniform2fv(U.hand, hand); gl.uniform2f(U.heart, x + w * .484, y + h * .442);
-  for (const [n, v] of [['T', T], ['t', clock], ['ring', ring], ['wide', h * .36], ['dense', dense], ['beat', beat], ['rise', rise], ['fill', fill]]) gl.uniform1f(U[n], v); gl.drawArrays(gl.POINTS, 0, N);
+  const [x, y, w, h] = frame(); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(U.size, W, H); gl.uniform2fv(U.hand, hand); gl.uniform4fv(U.page, page); gl.uniform2f(U.heart, x + w * .484, y + h * .442);
+  for (const [n, v] of [['T', T], ['t', clock], ['ring', step ? 0 : ring], ['wide', h * .36], ['dense', dense], ['beat', beat], ['rise', rise], ['fill', fill], ['was', was_], ['lines', lines]]) gl.uniform1f(U[n], v); gl.drawArrays(gl.POINTS, 0, N);
 };
-const FLIGHT = 2.8, REST = [4.4, 2.2];
+const FLIGHT = 3.3, REST = [4.2, 2.2];
 const ask = () => { room.classList.add('asking'); $('#last-skip').hidden = true; if (matchMedia('(hover:hover)').matches) field.focus({ preventScroll: true }); };
-const go = n => { step = n; text = SAY[n]; aim(fromText(text, N - fixed)); T = 0; speed = 1; };
+const go = n => { was_ = fill; step = n; text = SAY[n]; aim(fromText(text, N - fixed)); T = 0; speed = 1; };
 const tick = now => {
   id = 0; if (!open) return; const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; T += dt * speed; rise += (1 - rise) * (1 - Math.exp(-dt * 1.1)); beat += (Pulse.high() - beat) * .3;
   if (step === 0 && T < FLIGHT) { ring += dt * .16; if (T > -.9) room.classList.add('dim'); }
   if (step >= 0 && step < 2 && T > FLIGHT + REST[step]) go(step + 1); else if (step === 2 && T > FLIGHT * .8 && !room.classList.contains('asking')) ask();
   draw(); id = requestAnimationFrame(tick);
 };
-const begin = () => { room.classList.remove('asking', 'dim', 'named'); $('#last-skip').hidden = false; word.textContent = ''; ring = 0; rise = 0; clock = 0; speed = 1; step = 0; text = SAY[0]; aim(fromText(text, N - fixed), fromPlate(N - fixed)); T = -3.6; };
+const begin = () => { room.classList.remove('asking', 'dim', 'named'); $('#last-skip').hidden = false; word.textContent = ''; ring = 0; rise = 0; clock = 0; speed = 1; step = 0; was_ = -1; text = SAY[0]; aim(fromText(text, N - fixed), fromPlate(N - fixed)); T = -3.6; };
 const plain = () => { room.classList.add('plain', 'dim'); ask(); };
 async function enter() {
   found.classList.remove('in'); if ($('#pit').classList.contains('in')) $('#leave').click();
@@ -150,7 +158,7 @@ canvas.addEventListener('webglcontextlost', () => { gl = null; if (open) plain()
 form.addEventListener('submit', e => {
   e.preventDefault(); const n = field.value.trim(); if (!n) { word.textContent = 'The stars need a name to write.'; return field.focus(); }
   room.classList.add('named'); word.textContent = `So it is written over Tunis. Well met, ${n}.`; if (room.classList.contains('plain')) { $('#last-words').textContent = n; return; }
-  step = 3; text = n; aim(fromText(n, N - fixed)); T = 0; if (matchMedia('(hover:none)').matches) field.blur();
+  was_ = fill; step = 3; text = n; aim(fromText(n, N - fixed)); T = 0; if (matchMedia('(hover:none)').matches) field.blur();
 });
 $('#last-again').onclick = () => { if (room.classList.contains('plain')) { room.classList.remove('named'); word.textContent = ''; $('#last-words').textContent = SAY.join(' '); } else begin(); };
 // The name goes with them to the pact

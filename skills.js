@@ -8,7 +8,7 @@ const TOLD = {
   gogeo: 'An employee dashboard, an online shop, and the APIs behind both.',
   pulp: 'Online stores with secure payments, custom WordPress plugins, and pages that search engines could find.',
   irwise: 'Serverless backends, a Raspberry Pi gateway sending live data, and pipelines that test before they ship.',
-  whc: 'Halo, WHC Status, Labs and agentic systems. First as a frontend developer, now leading a team of seven.',
+  now: 'Old and new systems on one page, monitoring, and agents that follow rules. First as a frontend developer, now leading a team of seven.',
   own: 'Health OS and Pulse, built for myself, in my own time.'
 };
 let pick = '', pour = () => {};
@@ -99,5 +99,5 @@ const start = async () => {
   new ResizeObserver(() => { if (Math.abs(wall.clientWidth - wide) < 1 && Math.abs(wall.offsetHeight - tall) < 1) return; carve(); wide = W; tall = H; paint(); }).observe(wall);
   if (!calm) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } }).observe(wall);
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => wall.classList.remove('carved')); } }, { rootMargin: '900px' }).observe(wall);
+if (!Phone) new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => wall.classList.remove('carved')); } }, { rootMargin: '900px' }).observe(wall);
 }

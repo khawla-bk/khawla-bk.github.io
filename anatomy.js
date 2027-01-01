@@ -156,5 +156,5 @@ const start = async () => {
   new ResizeObserver(size).observe(box); size();
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(box); part.classList.add('alive');
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(e => { console.warn(e); part.classList.add('plain'); }); } }, { rootMargin: '900px' }).observe(part);
+if (Phone) part.classList.add('plain'); else new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(e => { console.warn(e); part.classList.add('plain'); }); } }, { rootMargin: '900px' }).observe(part);
 }

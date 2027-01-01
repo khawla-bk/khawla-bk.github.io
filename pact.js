@@ -145,7 +145,7 @@ const start = async () => {
   alive = true; room.classList.add('alive'); measure(); new ResizeObserver(measure).observe(room);
   if (!calm) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } }).observe(room);
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(e => { console.error(e); room.classList.remove('alive'); }).then(() => { $('#keep').hidden = !alive; }); } }, { rootMargin: '900px' }).observe(room);
+if (!Phone) new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(e => { console.error(e); room.classList.remove('alive'); }).then(() => { $('#keep').hidden = !alive; }); } }, { rootMargin: '900px' }).observe(room);
 
 const run = (ms, f) => new Promise(ok => { if (calm) { f(1); poke(); return ok(); } const from = performance.now(), step = at => { const k = Math.max(0, Math.min(1, (at - from) / ms)); f(k); if (k < 1) requestAnimationFrame(step); else ok(); }; requestAnimationFrame(step); });
 const say = t => said.textContent = t;

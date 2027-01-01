@@ -83,5 +83,5 @@ const start = async () => {
   new ResizeObserver(() => { if (Math.abs(foot.clientWidth - W) < 1 && Math.abs(foot.offsetHeight - H) < 1) return; measure(); paint(); }).observe(foot);
   if (!calm) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } }).observe(foot);
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => foot.classList.remove('dawn')); } }, { rootMargin: '900px' }).observe(foot);
+if (!Phone) new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => foot.classList.remove('dawn')); } }, { rootMargin: '900px' }).observe(foot);
 }

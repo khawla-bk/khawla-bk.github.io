@@ -1,7 +1,8 @@
-// Music, off until asked for, all by Erik Satie: Gnossienne 1, then Gymnopédie 1, then Gnossienne 3.
-// La Pianista plays the Gnossiennes and Robin Alciatore the Gymnopédie (public domain recordings). The number is the track in pulse.js.
+// Music, off until asked for, one piece after another wherever the visitor is: Satie's Gnossienne 1 and Gymnopédie 1,
+// Chopin's Prelude in E minor, then Satie's Gnossienne 3.
+// La Pianista plays the Gnossiennes and Robin Alciatore the Gymnopédie (public domain recordings), and Jeannette Fang the Prelude (Musopen, CC0). The number is the track in pulse.js.
 {
-const b = document.querySelector('#sound'), slider = document.querySelector('#vol'), LIST = [['music/gnossienne-1.mp3', 0], ['music/gymnopedie-1.mp3', 2], ['music/gnossienne-3.mp3', 1]];
+const b = document.querySelector('#sound'), slider = document.querySelector('#vol'), LIST = [['music/gnossienne-1.mp3', 0], ['music/gymnopedie-1.mp3', 2], ['music/prelude-4.mp3', 3], ['music/gnossienne-3.mp3', 1]];
 let audio, on = false, n = 0, level = Keep.get('volume', .4), ramp = 0;
 if (!(level >= 0 && level <= 1)) level = .4;
 slider.value = level * 100;

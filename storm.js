@@ -1,4 +1,4 @@
-// WHC Status as a lighthouse: Bell Rock in a storm, drawn by Turner and engraved in 1824.
+// The monitoring system as a lighthouse: Bell Rock in a storm, drawn by Turner and engraved in 1824.
 // The weather follows the toy console in projects.js. The ferry's lantern can go out. The lighthouse never does.
 {
 const art = document.querySelector('#storm'), canvas = art.querySelector('canvas');
@@ -49,7 +49,7 @@ void main(){
 }`;
 
 const start = async () => {
-  const img = await Plates.get('bellrock'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false }); if (!gl) return;
+  const img = await Plates.get('bellrock'), gl = canvas.getContext('webgl2', { antialias: false }); if (!gl) return;
   const p = gl.createProgram();
   for (const [k, s] of [[gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, FRAG]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) return console.error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
   gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -72,5 +72,5 @@ const start = async () => {
   art.classList.add('alive'); fit(); new ResizeObserver(fit).observe(art);
   if (!calm) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } }).observe(art);
 };
-new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => art.classList.remove('alive')); } }, { rootMargin: '900px' }).observe(art);
+if (!Phone) new IntersectionObserver((es, eye) => { if (es.some(e => e.isIntersecting)) { eye.disconnect(); start().catch(() => art.classList.remove('alive')); } }, { rootMargin: '900px' }).observe(art);
 }
